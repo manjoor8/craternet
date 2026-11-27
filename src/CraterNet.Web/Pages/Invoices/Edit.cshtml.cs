@@ -21,11 +21,13 @@ public sealed class EditModel(
     public IReadOnlyList<CurrencyOption> Currencies { get; private set; } = [];
     public string NextNumber { get; private set; } = "";
     public string? ErrorMessage { get; set; }
+    public string? Flash { get; private set; }
 
     public bool IsNew => Form.Id == 0;
 
     public async Task<IActionResult> OnGetAsync(int? id, CancellationToken cancellationToken)
     {
+        Flash = TempData["Flash"] as string;
         await LoadLookupsAsync(cancellationToken);
 
         if (id is null or 0)

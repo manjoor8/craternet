@@ -279,6 +279,46 @@ public sealed class InvoiceService(Db db)
         return id;
     }
 
+    /// <summary>
+    /// Creates a draft copy of an invoice: same customer, currency, lines, discount and notes,
+    /// dated today with the original payment term. Number and payments are not copied.
+    /// </summary>
+    public async Task<int> CloneAsync(int id, CancellationToken cancellationToken = default)
+    {
+        var source = await GetAsync(id, cancellationToken)
+            ?? throw new InvalidOperationException("Invoice not found.");
+
+        var term = source.DueDate.Date - source.InvoiceDate.Date;
+        if (term < TimeSpan.Zero) term = TimeSpan.Zero;
+
+        var model = new InvoiceEditModel
+        {
+            InvoiceNumber = null,
+            InvoiceDate = DateTime.Today,
+            DueDate = DateTime.Today.AddDays(term.Days),
+            ReferenceNumber = null,
+            Status = "Draft",
+            CustomerId = source.CustomerId,
+            CurrencyCode = source.CurrencyCode,
+            Notes = source.Notes,
+            DiscountType = source.DiscountType,
+            DiscountValue = source.DiscountValue,
+            Lines = source.Lines.Select(line => new InvoiceLineEditModel
+            {
+                Name = line.Name,
+                Description = line.Description,
+                Unit = line.Unit,
+                Quantity = line.Quantity,
+                UnitPrice = line.UnitPrice,
+                DiscountPercent = line.DiscountPercent,
+                TaxPercent = line.TaxPercent,
+                ItemId = line.ItemId
+            }).ToList()
+        };
+
+        return await SaveAsync(model, cancellationToken);
+    }
+
     public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default)
     {
         await using var connection = await db.OpenAsync(cancellationToken);

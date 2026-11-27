@@ -72,6 +72,8 @@ git-ignored).
 * **Invoices** – search/filter, create and edit with line items (quantity, rate, line
   discount %, tax %), invoice-level discount (amount or %), notes, status
   (Draft / Sent / Completed), automatic numbering `INV-{year}{sequence}`.
+* **Clone an invoice** – duplicates the customer, lines, discount, currency and notes into a new
+  draft dated today, keeping the original payment term; number and payments are not copied.
 * **Multi-currency** – every invoice carries its own currency (INR, USD, GBP, EUR, …); customers
   have a default currency that pre-fills new invoices. Totals are **never added across currencies**:
   the dashboard has a currency switcher and shows per-currency figures.

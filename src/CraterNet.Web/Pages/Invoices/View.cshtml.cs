@@ -59,6 +59,21 @@ public sealed class ViewModel(InvoiceService invoices, CustomerService customers
         return RedirectToPage("/Invoices/View", new { id });
     }
 
+    public async Task<IActionResult> OnPostCloneAsync(int id, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var newId = await invoices.CloneAsync(id, cancellationToken);
+            TempData["Flash"] = "Invoice cloned as a draft — review the dates and amounts, then save.";
+            return RedirectToPage("/Invoices/Edit", new { id = newId });
+        }
+        catch (InvalidOperationException ex)
+        {
+            TempData["Error"] = ex.Message;
+            return RedirectToPage("/Invoices/View", new { id });
+        }
+    }
+
     public async Task<IActionResult> OnPostDeleteAsync(int id, CancellationToken cancellationToken)
     {
         await invoices.DeleteAsync(id, cancellationToken);

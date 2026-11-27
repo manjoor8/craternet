@@ -20,6 +20,9 @@
             <a class="btn btn-primary" asp-page="/Payments/Create" asp-route-invoiceId="@invoice.Id">Receive payment</a>
         }
         <button type="button" class="btn" onclick="window.print()">Print / PDF</button>
+        <form method="post" asp-page-handler="Clone" asp-route-id="@invoice.Id">
+            <button type="submit" class="btn" title="Create a new draft with the same lines">Clone</button>
+        </form>
         <a class="btn" asp-page="/Invoices/Edit" asp-route-id="@invoice.Id">Edit</a>
         <form method="post" asp-page-handler="Delete" asp-route-id="@invoice.Id"
               onsubmit="return confirm('Delete @invoice.InvoiceNumber and all of its payments?');">

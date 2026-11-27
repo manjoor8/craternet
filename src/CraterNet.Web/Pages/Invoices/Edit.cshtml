@@ -12,6 +12,10 @@
     <a class="btn btn-ghost" asp-page="/Invoices/Index">Back to invoices</a>
 </div>
 
+@if (!string.IsNullOrEmpty(Model.Flash))
+{
+    <div class="alert alert-success">@Model.Flash</div>
+}
 @if (!string.IsNullOrEmpty(Model.ErrorMessage))
 {
     <div class="alert alert-error">@Model.ErrorMessage</div>
