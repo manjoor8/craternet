@@ -99,7 +99,7 @@ public sealed class IndexModel(CompanyService companies, AuthService auth, Invoi
     private async Task LoadAsync(CancellationToken cancellationToken)
     {
         var company = await companies.GetAsync(cancellationToken);
-        Database = $"{db.Builder().Server}:{db.Builder().Port}/{db.Builder().Database}";
+        Database = db.DisplayTarget();
         InvoiceCount = (await invoices.StatsAsync(company.CurrencyCode, cancellationToken)).InvoiceCount;
 
         // Keep whatever the user typed when the page is redisplayed after a validation error.

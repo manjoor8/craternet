@@ -13,12 +13,11 @@ public static class Diagnostics
         try { db = services.GetService<Db>(); } catch { /* invalid connection string */ }
 
         var builder = db?.Builder();
-        var target = builder is null
-            ? "(connection string missing)"
-            : $"{builder.Server}:{builder.Port}/{builder.Database}";
+        var target = db is null ? "(connection string missing)" : db.DisplayTarget();
         var user = builder?.UserID ?? "(unknown)";
+        var connectionText = builder is null ? "(missing)" : MaskPassword(builder.ConnectionString);
 
-        var safeError = Regex.Replace(error, "(?i)password\\s*=\\s*[^;]+", "password=***");
+        var safeError = MaskPassword(error);
 
         return $$"""
             <!DOCTYPE html>
@@ -59,6 +58,7 @@ public static class Diagnostics
                 <table>
                   <tr><th>Connection target</th><td><code>{{WebUtility.HtmlEncode(target)}}</code></td></tr>
                   <tr><th>Database user</th><td><code>{{WebUtility.HtmlEncode(user)}}</code></td></tr>
+                  <tr><th>Connection string</th><td><code>{{WebUtility.HtmlEncode(connectionText)}}</code></td></tr>
                 </table>
                 <ol>
                   <li>Is MariaDB running on that host and port? <code>Get-Service *maria*</code> / <code>netstat -ano | findstr 3306</code></li>
@@ -68,6 +68,9 @@ public static class Diagnostics
                       create <code>craternet</code> manually and grant rights on it.</li>
                   <li>Remote database? Check the firewall and that the user is allowed from this host
                       (<code>'user'@'%'</code> rather than <code>'user'@'localhost'</code>).</li>
+                  <li>“Unable to connect to any of the specified MySQL hosts” with <code>Server=localhost</code>?
+                      Windows may resolve it to IPv6 (<code>::1</code>) while MariaDB listens on IPv4 only —
+                      use <code>Server=127.0.0.1</code>.</li>
                 </ol>
                 <p class="foot">This page retries the connection every 10 seconds — start the database and refresh.
                    Machine-readable status: <a href="/health">/health</a>.
@@ -79,4 +82,6 @@ public static class Diagnostics
             </html>
             """;
     }
+    private static string MaskPassword(string value) =>
+        Regex.Replace(value, "(?i)password\\s*=\\s*(\"[^\"]*\"|'[^']*'|[^;]*)", "Password=***");
 }
