@@ -76,6 +76,10 @@ Edit `appsettings.json` next to `CraterNet.Web.dll`:
 }
 ```
 
+Use separate keys for host and port (`Server=127.0.0.1;Port=3306`). The inline form
+`Server=127.0.0.1:3306` is accepted too — the app rewrites it and logs a warning — but the driver does not
+parse it on its own, and the raw form fails with *"Unable to connect to any of the specified MySQL hosts"*.
+
 Prefer environment variables? Add them to `web.config` inside `<aspNetCore>`:
 
 ```xml

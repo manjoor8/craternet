@@ -64,6 +64,9 @@ public static class Diagnostics
                   <li>Is MariaDB running on that host and port? <code>Get-Service *maria*</code> / <code>netstat -ano | findstr 3306</code></li>
                   <li>Does <code>appsettings.json</code> next to <code>CraterNet.Web.dll</code> hold the right server, port,
                       user, password and database name?</li>
+                  <li><code>Server=host:3306</code> is not a supported shape for this driver — write
+                      <code>Server=host;Port=3306</code>. The app now converts it automatically, but the log will
+                      show a warning.</li>
                   <li>If the database does not exist yet, the configured user must be allowed to create it — or
                       create <code>craternet</code> manually and grant rights on it.</li>
                   <li>Remote database? Check the firewall and that the user is allowed from this host
