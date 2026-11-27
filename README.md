@@ -71,7 +71,8 @@ git-ignored).
   the largest outstanding balances. Charts are hand-rendered SVG/CSS (no chart library).
 * **Invoices** – search/filter, create and edit with line items (quantity, rate, line
   discount %, tax %), invoice-level discount (amount or %), notes, status
-  (Draft / Sent / Completed), automatic numbering `INV-{year}{sequence}`.
+  (Draft / Sent / Completed — change it on the edit form or with the status switcher on the invoice), automatic
+  numbering `INV-{year}{sequence}`.
 * **Clone an invoice** – duplicates the customer, lines, discount, currency and notes into a new
   draft dated today, keeping the original payment term; number and payments are not copied. Available
   from the invoice page and from the **Clone** button on each row of the invoice list.

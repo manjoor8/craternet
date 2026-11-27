@@ -59,6 +59,13 @@ public sealed class ViewModel(InvoiceService invoices, CustomerService customers
         return RedirectToPage("/Invoices/View", new { id });
     }
 
+    public async Task<IActionResult> OnPostStatusAsync(int id, string status, CancellationToken cancellationToken)
+    {
+        var applied = await invoices.SetStatusAsync(id, status, cancellationToken);
+        TempData["Flash"] = $"Status changed to {applied}.";
+        return RedirectToPage("/Invoices/View", new { id });
+    }
+
     public async Task<IActionResult> OnPostCloneAsync(int id, CancellationToken cancellationToken)
     {
         try

@@ -40,6 +40,21 @@
     <div class="alert alert-error no-print">@Model.Error</div>
 }
 
+<div class="invoice-toolbar no-print">
+    <form method="post" asp-page-handler="Status" asp-route-id="@invoice.Id" class="status-form">
+        <label class="inline-label">
+            <span>Status</span>
+            <select name="status" onchange="this.form.submit()">
+                @foreach (var state in new[] { "Draft", "Sent", "Completed" })
+                {
+                    <option value="@state" selected="@(string.Equals(invoice.Status, state, StringComparison.OrdinalIgnoreCase) ? "selected" : null)">@state</option>
+                }
+            </select>
+        </label>
+        <button type="submit" class="btn btn-sm">Update</button>
+    </form>
+</div>
+
 <article class="invoice-sheet">
     <div class="sheet-top">
         <div class="sheet-company">

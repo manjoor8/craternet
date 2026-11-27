@@ -319,6 +319,19 @@ public sealed class InvoiceService(Db db)
         return await SaveAsync(model, cancellationToken);
     }
 
+    /// <summary>Changes just the workflow status (Draft / Sent / Completed) without touching amounts.</summary>
+    public async Task<string> SetStatusAsync(int id, string status, CancellationToken cancellationToken = default)
+    {
+        var normalized = AllowedStatuses.FirstOrDefault(s => string.Equals(s, status, StringComparison.OrdinalIgnoreCase)) ?? "Draft";
+
+        await using var connection = await db.OpenAsync(cancellationToken);
+        await connection.ExecuteAsync(new CommandDefinition(
+            "UPDATE invoices SET status = @Status, updated_at = NOW() WHERE id = @Id",
+            new { Status = normalized, Id = id }, cancellationToken: cancellationToken));
+
+        return normalized;
+    }
+
     public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default)
     {
         await using var connection = await db.OpenAsync(cancellationToken);
