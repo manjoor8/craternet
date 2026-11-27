@@ -29,6 +29,17 @@ Then open <http://localhost:5080>.
 
 ---
 
+## Deploy to IIS
+
+Publishes as a ~2 MB framework-dependent package that runs on IIS with the **.NET 10 Hosting Bundle**.
+Full steps — Hosting Bundle, MariaDB, app-pool permissions, HTTPS and moving your data — are in
+[DEPLOY-IIS.md](DEPLOY-IIS.md).
+
+```powershell
+dotnet publish src\CraterNet.Web\CraterNet.Web.csproj -c Release -o publish\iis -p:UseAppHost=false
+Compress-Archive publish\iis\* publish\craternet-iis.zip
+```
+
 ## Backup & restore
 
 Everything lives in one `.sql` file: invoices, lines, customers, items, payments, currencies, payment

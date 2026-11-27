@@ -1,0 +1,161 @@
+# Deploying CraterNet to IIS
+
+This is a framework-dependent ASP.NET Core 10 app: the server needs the **.NET 10 Hosting Bundle**
+(which installs both the runtime and the ASP.NET Core Module V2 that IIS uses), plus a **MariaDB 11**
+server it can reach.
+
+---
+
+## 0. Build the package
+
+From the repository root:
+
+```powershell
+dotnet publish src\CraterNet.Web\CraterNet.Web.csproj -c Release -o publish\iis -p:UseAppHost=false
+Compress-Archive publish\iis\* publish\craternet-iis.zip -Force
+```
+
+Or use the pre-built `craternet-iis-*.zip` handed over with this repo. It contains everything except
+the runtime — about 2 MB.
+
+---
+
+## 1. Install the .NET 10 Hosting Bundle
+
+Download **ASP.NET Core Runtime 10 → Hosting Bundle**:
+<https://dotnet.microsoft.com/download/dotnet/10.0>
+
+Then restart IIS so the module is loaded:
+
+```powershell
+net stop was /y
+net start w3svc
+```
+
+Verify:
+
+```powershell
+dotnet --list-runtimes        # expect Microsoft.AspNetCore.App 10.0.x
+```
+
+> Without the Hosting Bundle you get **HTTP 500.31** (runtime missing) or **500.19** (module missing).
+
+---
+
+## 2. Prepare MariaDB
+
+Use the MariaDB/MySQL server on the same machine or a remote one. The app creates the database and
+tables on first start **if** the login may create them; otherwise create them yourself:
+
+```sql
+CREATE DATABASE craternet CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'craternet'@'localhost' IDENTIFIED BY 'change-me';
+GRANT ALL PRIVILEGES ON craternet.* TO 'craternet'@'localhost';
+FLUSH PRIVILEGES;
+```
+
+The app needs `SELECT/INSERT/UPDATE/DELETE`, plus `CREATE/DROP/ALTER` on that schema — the
+**Backup → Restore** page drops and recreates every table.
+
+---
+
+## 3. Copy the files
+
+Extract the package to the site folder, for example `C:\inetpub\craternet`, so that
+`web.config` sits directly in that folder.
+
+---
+
+## 4. Configure the connection string
+
+Edit `appsettings.json` next to `CraterNet.Web.dll`:
+
+```json
+"ConnectionStrings": {
+  "Default": "Server=127.0.0.1;Port=3306;User ID=craternet;Password=change-me;Database=craternet;ConvertZeroDateTime=True;DefaultCommandTimeout=60"
+}
+```
+
+Prefer environment variables? Add them to `web.config` inside `<aspNetCore>`:
+
+```xml
+<environmentVariables>
+  <environmentVariable name="ConnectionStrings__Default" value="Server=...;Database=craternet;..." />
+  <environmentVariable name="App__DefaultAdminPassword" value="a-strong-password" />
+</environmentVariables>
+```
+
+`"Urls"` in `appsettings.json` is ignored by IIS in-process hosting — the site binding decides the
+address.
+
+---
+
+## 5. Create the application pool and site
+
+| Setting | Value |
+| --- | --- |
+| .NET CLR version | **No Managed Code** |
+| Managed pipeline | Integrated |
+| Identity | `ApplicationPoolIdentity` (default) |
+| Physical path | `C:\inetpub\craternet` |
+| Binding | `http`/`https` on the port you want |
+
+The app writes to `App_Data` (backup snapshots) and optionally `logs`. Give the pool identity
+modify rights:
+
+```powershell
+New-Item -ItemType Directory -Force C:\inetpub\craternet\App_Data | Out-Null
+icacls C:\inetpub\craternet\App_Data /grant "IIS AppPool\<YourPoolName>:(OI)(CI)M" /T
+```
+
+---
+
+## 6. First start
+
+1. Browse the site — you should get the CraterNet sign-in page.
+2. Sign in with the seeded account `admin@crater.local` / `admin123` (from `appsettings.json`), then
+   **change the password immediately** in *Settings*.
+3. Open *Settings* and set your business name, address, phone, email, Tax ID and currency — these are
+   what the invoice header prints.
+
+### Bring your existing data across
+
+1. On the old machine: **Backup** → *Download backup (.sql)*.
+2. On the server: **Backup** → upload that file → *Restore database*.
+
+Restore replaces everything in the server database, **including the logins** — afterwards sign in with
+the credentials from the backup (then sign out/in again). A `pre-restore-*.sql` snapshot of the
+server's previous state is written to `App_Data\backups` first.
+
+---
+
+## Troubleshooting
+
+| Symptom | Likely cause |
+| --- | --- |
+| HTTP 500.31 | ASP.NET Core 10 runtime missing — install the Hosting Bundle |
+| HTTP 500.19 | `AspNetCoreModuleV2` not installed / bad `web.config` |
+| HTTP 500.30 | App failed to start — usually the database connection string |
+| Empty page / 502.5 | Worker process crashed; enable stdout logging (below) |
+| “Connection string 'Default' is not configured” | `appsettings.json` missing or not beside the DLL |
+| Restore fails with permission denied | Pool identity cannot write `App_Data` |
+
+Enable startup logging (remember to switch it off afterwards — the file grows):
+
+```xml
+<aspNetCore ... stdoutLogEnabled="true" stdoutLogFile=".\logs\stdout" />
+```
+
+Create the `logs` folder and grant the pool write access, then look in the Windows **Event Viewer →
+Windows Logs → Application** for `AspNetCoreModuleV2` entries.
+
+---
+
+## Running without IIS
+
+```powershell
+dotnet CraterNet.Web.dll --urls http://0.0.0.0:5080
+```
+
+The app honours `--urls`, `--environment` and `--contentRoot`; the first argument is only treated as a
+CLI command for `import`, `reset-password` and `info`.

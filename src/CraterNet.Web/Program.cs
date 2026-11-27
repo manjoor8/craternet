@@ -48,7 +48,7 @@ await using (var scope = app.Services.CreateAsyncScope())
     await scope.ServiceProvider.GetRequiredService<SchemaInitializer>().EnsureAsync();
 }
 
-if (cliArgs.Length > 0)
+if (IsCliCommand(cliArgs))
 {
     try
     {
@@ -79,3 +79,14 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapRazorPages();
 app.Run();
+/// <summary>
+/// Only the known verbs switch the app into command-line mode. Anything else — for example
+/// <c>--urls</c>, <c>--environment</c> or args supplied by a host — must start the web server.
+/// </summary>
+static bool IsCliCommand(string[] arguments)
+{
+    if (arguments.Length == 0) return false;
+
+    var command = arguments[0].Trim().ToLowerInvariant();
+    return command is "import" or "reset-password" or "info";
+}
