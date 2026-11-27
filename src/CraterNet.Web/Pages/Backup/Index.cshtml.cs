@@ -35,7 +35,16 @@ public sealed class IndexModel(DatabaseBackupService backup, Db db, ILogger<Inde
     public async Task<IActionResult> OnGetExportAsync(CancellationToken cancellationToken)
     {
         var (fileName, content) = await backup.ExportAsync(cancellationToken);
-        return File(content, "application/sql", fileName);
+
+        // Make it an unambiguous browser download: octet-stream, attachment filename, no caching.
+        Response.Headers.CacheControl = "no-store";
+        Response.Headers["X-Content-Type-Options"] = "nosniff";
+
+        return new FileContentResult(content, "application/octet-stream")
+        {
+            FileDownloadName = fileName,
+            EnableRangeProcessing = false
+        };
     }
 
     public async Task<IActionResult> OnPostRestoreAsync(CancellationToken cancellationToken)
