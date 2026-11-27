@@ -1,0 +1,102 @@
+@page
+@model CraterNet.Web.Pages.Invoices.IndexModel
+@{
+    ViewData["Title"] = "Invoices";
+}
+
+<div class="page-head">
+    <div>
+        <h1>Invoices</h1>
+        <p class="muted">@Model.Invoices.Count invoice(s)</p>
+    </div>
+    <a class="btn btn-primary" asp-page="/Invoices/Edit">New invoice</a>
+</div>
+
+<form method="get" class="filter-bar">
+    <label>
+        <span>Search</span>
+        <input type="search" asp-for="Search" placeholder="Number, customer or reference" />
+    </label>
+    <label>
+        <span>Status</span>
+        <select asp-for="Status">
+            <option value="">All</option>
+            <option value="Draft">Draft</option>
+            <option value="Sent">Sent</option>
+            <option value="Completed">Completed</option>
+        </select>
+    </label>
+    @if (Model.CurrencyTotals.Count > 1)
+    {
+        <label>
+            <span>Currency</span>
+            <select asp-for="Currency">
+                <option value="">All currencies</option>
+                @foreach (var total in Model.CurrencyTotals)
+                {
+                    <option value="@total.Code">@total.Code</option>
+                }
+            </select>
+        </label>
+    }
+    <button type="submit" class="btn">Filter</button>
+    @if (!string.IsNullOrEmpty(Model.Search) || !string.IsNullOrEmpty(Model.Status) || !string.IsNullOrEmpty(Model.Currency))
+    {
+        <a class="btn btn-ghost" asp-page="/Invoices/Index">Clear</a>
+    }
+</form>
+
+<div class="card">
+    @if (Model.Invoices.Count == 0)
+    {
+        <div class="empty">
+            <p><strong>No invoices found.</strong></p>
+            <p class="small">Try clearing the filter, or <a asp-page="/Invoices/Edit">create an invoice</a>.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="data">
+                <thead>
+                <tr>
+                    <th>Number</th>
+                    <th>Customer</th>
+                    <th>Invoice date</th>
+                    <th>Due date</th>
+                    <th class="right">Total</th>
+                    <th class="right">Paid</th>
+                    <th class="right">Due</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var invoice in Model.Invoices)
+                {
+                    <tr>
+                        <td class="strong nowrap">
+                            <a asp-page="/Invoices/View" asp-route-id="@invoice.Id">@invoice.InvoiceNumber</a>
+                            <span class="currency-tag">@invoice.CurrencyCode</span>
+                        </td>
+                        <td>@invoice.CustomerName</td>
+                        <td class="nowrap">@invoice.InvoiceDate.ToString("dd MMM yyyy")</td>
+                        <td class="nowrap">@invoice.DueDate.ToString("dd MMM yyyy")</td>
+                        <td class="right money">@Money.Format(invoice, invoice.Total)</td>
+                        <td class="right money">@Money.Format(invoice, invoice.PaidAmount)</td>
+                        <td class="right money">@Money.Format(invoice, invoice.DueAmount)</td>
+                        <td><span class="badge badge-@invoice.BadgeClass">@invoice.BadgeText</span></td>
+                        <td class="nowrap right">
+                            @if (invoice.DueAmount > 0)
+                            {
+                                <a class="btn btn-sm" asp-page="/Payments/Create" asp-route-invoiceId="@invoice.Id">Receive</a>
+                            }
+                            <a class="btn btn-sm btn-ghost" asp-page="/Invoices/Edit" asp-route-id="@invoice.Id">Edit</a>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

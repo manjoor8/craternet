@@ -1,0 +1,68 @@
+@page
+@model CraterNet.Web.Pages.Items.IndexModel
+@{
+    ViewData["Title"] = "Items";
+}
+
+<div class="page-head">
+    <div>
+        <h1>Items</h1>
+        <p class="muted">Your catalogue of products and services</p>
+    </div>
+    <a class="btn btn-primary" asp-page="/Items/Edit">Add item</a>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.Flash))
+{
+    <div class="alert alert-success">@Model.Flash</div>
+}
+
+<form method="get" class="filter-bar">
+    <label>
+        <span>Search</span>
+        <input type="search" asp-for="Search" placeholder="Item name" />
+    </label>
+    <button type="submit" class="btn">Search</button>
+    @if (!string.IsNullOrEmpty(Model.Search))
+    {
+        <a class="btn btn-ghost" asp-page="/Items/Index">Clear</a>
+    }
+</form>
+
+<div class="card">
+    @if (Model.Items.Count == 0)
+    {
+        <div class="empty">
+            <p><strong>No items yet.</strong></p>
+            <p class="small">Items are optional: you can type any description on an invoice. Add items for the ones you bill often.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="data">
+                <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Description</th>
+                    <th>Unit</th>
+                    <th class="right">Price</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td class="strong"><a asp-page="/Items/Edit" asp-route-id="@item.Id">@item.Name</a></td>
+                        <td class="muted">@item.Description</td>
+                        <td>@item.Unit</td>
+                        <td class="right money">@Money.Format(Model.Company, item.UnitPrice)</td>
+                        <td class="right"><a class="btn btn-sm btn-ghost" asp-page="/Items/Edit" asp-route-id="@item.Id">Edit</a></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

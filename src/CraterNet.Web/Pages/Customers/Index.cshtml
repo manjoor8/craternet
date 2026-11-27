@@ -1,0 +1,78 @@
+@page
+@model CraterNet.Web.Pages.Customers.IndexModel
+@{
+    ViewData["Title"] = "Customers";
+}
+
+<div class="page-head">
+    <div>
+        <h1>Customers</h1>
+        <p class="muted">@Model.Customers.Count customer(s)</p>
+    </div>
+    <a class="btn btn-primary" asp-page="/Customers/Edit">Add customer</a>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.Flash))
+{
+    <div class="alert alert-success">@Model.Flash</div>
+}
+@if (!string.IsNullOrEmpty(Model.Error))
+{
+    <div class="alert alert-error">@Model.Error</div>
+}
+
+<form method="get" class="filter-bar">
+    <label>
+        <span>Search</span>
+        <input type="search" asp-for="Search" placeholder="Name, contact or email" />
+    </label>
+    <button type="submit" class="btn">Search</button>
+    @if (!string.IsNullOrEmpty(Model.Search))
+    {
+        <a class="btn btn-ghost" asp-page="/Customers/Index">Clear</a>
+    }
+</form>
+
+<div class="card">
+    @if (Model.Customers.Count == 0)
+    {
+        <div class="empty">
+            <p><strong>No customers yet.</strong></p>
+            <p class="small"><a asp-page="/Customers/Edit">Add your first customer</a> to start invoicing.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="data">
+                <thead>
+                <tr>
+                    <th>Customer</th>
+                    <th>Contact</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>City</th>
+                    <th class="right">Invoices</th>
+                    <th class="right">Outstanding</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var customer in Model.Customers)
+                {
+                    <tr>
+                        <td class="strong"><a asp-page="/Customers/Edit" asp-route-id="@customer.Id">@customer.Name</a><span class="currency-tag">@customer.CurrencyCode</span></td>
+                        <td>@customer.ContactName</td>
+                        <td>@customer.Email</td>
+                        <td class="nowrap">@customer.Phone</td>
+                        <td>@customer.BillingCity</td>
+                        <td class="right">@customer.InvoiceCount</td>
+                        <td class="right money">@Money.Format(customer, customer.Outstanding)@if (customer.OtherCurrencyCount > 0) { <span class="currency-tag">+@customer.OtherCurrencyCount other ccy</span> }</td>
+                        <td class="right"><a class="btn btn-sm btn-ghost" asp-page="/Customers/Edit" asp-route-id="@customer.Id">Edit</a></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

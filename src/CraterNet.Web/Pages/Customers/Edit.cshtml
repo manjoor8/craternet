@@ -1,0 +1,112 @@
+@page "{id:int?}"
+@model CraterNet.Web.Pages.Customers.EditModel
+@{
+    ViewData["Title"] = Model.IsNew ? "Add customer" : Model.Form.Name;
+}
+
+<div class="page-head">
+    <div>
+        <h1>@(Model.IsNew ? "Add customer" : "Edit customer")</h1>
+        <p class="muted">@(Model.IsNew ? "Billing details appear on invoices." : Model.Form.Name)</p>
+    </div>
+    <div class="gap">
+        <a class="btn btn-ghost" asp-page="/Customers/Index">Back</a>
+        @if (!Model.IsNew)
+        {
+            <form method="post" asp-page-handler="Delete" asp-route-id="@Model.Form.Id"
+                  onsubmit="return confirm('Delete @Model.Form.Name?');">
+                <button type="submit" class="btn btn-danger">Delete</button>
+            </form>
+        }
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert alert-error">@Model.ErrorMessage</div>
+}
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="alert alert-error" asp-validation-summary="All"></div>
+}
+
+<form method="post">
+    <input type="hidden" asp-for="Form.Id" />
+
+    <div class="card">
+        <div class="card-head"><h2>Contact</h2></div>
+        <div class="field-row field-row-4">
+            <label>
+                <span>Customer / company name</span>
+                <input asp-for="Form.Name" autofocus />
+            </label>
+            <label>
+                <span>Contact person</span>
+                <input asp-for="Form.ContactName" />
+            </label>
+            <label>
+                <span>Email</span>
+                <input asp-for="Form.Email" type="email" />
+            </label>
+            <label>
+                <span>Phone</span>
+                <input asp-for="Form.Phone" />
+            </label>
+        </div>
+        <div class="field-row field-row-4">
+            <label>
+                <span>Default currency</span>
+                <select asp-for="Form.CurrencyCode">
+                    @foreach (var currency in Model.Currencies)
+                    {
+                        <option value="@currency.Code">@currency.Code — @currency.Symbol</option>
+                    }
+                </select>
+                <span class="small muted">Used as the default when invoicing this customer.</span>
+            </label>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-head"><h2>Billing address</h2></div>
+        <div class="field-row field-row-2">
+            <label><span>Address line 1</span><input asp-for="Form.BillingLine1" /></label>
+            <label><span>Address line 2</span><input asp-for="Form.BillingLine2" /></label>
+        </div>
+        <div class="field-row field-row-3">
+            <label><span>City</span><input asp-for="Form.BillingCity" /></label>
+            <label><span>State / region</span><input asp-for="Form.BillingState" /></label>
+            <label><span>Postal code</span><input asp-for="Form.BillingZip" /></label>
+        </div>
+        <div class="field-row field-row-3">
+            <label><span>Country</span><input asp-for="Form.BillingCountry" /></label>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-head"><h2>Shipping address</h2></div>
+        <div class="field-row field-row-2">
+            <label><span>Address line 1</span><input asp-for="Form.ShippingLine1" /></label>
+            <label><span>Address line 2</span><input asp-for="Form.ShippingLine2" /></label>
+        </div>
+        <div class="field-row field-row-3">
+            <label><span>City</span><input asp-for="Form.ShippingCity" /></label>
+            <label><span>State / region</span><input asp-for="Form.ShippingState" /></label>
+            <label><span>Postal code</span><input asp-for="Form.ShippingZip" /></label>
+        </div>
+        <div class="field-row field-row-3">
+            <label><span>Country</span><input asp-for="Form.ShippingCountry" /></label>
+        </div>
+    </div>
+
+    <div class="card">
+        <label>
+            <span>Internal notes</span>
+            <textarea asp-for="Form.Notes" rows="3"></textarea>
+        </label>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">@(Model.IsNew ? "Add customer" : "Save customer")</button>
+            <a class="btn" asp-page="/Customers/Index">Cancel</a>
+        </div>
+    </div>
+</form>

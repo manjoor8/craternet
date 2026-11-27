@@ -1,0 +1,111 @@
+@page
+@model CraterNet.Web.Pages.Backup.IndexModel
+@{
+    ViewData["Title"] = "Backup & restore";
+}
+
+<div class="page-head">
+    <div>
+        <h1>Backup &amp; restore</h1>
+        <p class="muted">Whole database — invoices, customers, payments, catalogue and logins</p>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.Flash))
+{
+    <div class="alert alert-success">@Model.Flash</div>
+}
+@if (!string.IsNullOrEmpty(Model.Snapshot))
+{
+    <div class="alert alert-info">
+        A copy of the previous database was saved before restoring:
+        <span class="mono path">@Model.Snapshot</span>
+    </div>
+}
+@if (!string.IsNullOrEmpty(Model.Error))
+{
+    <div class="alert alert-error">@Model.Error</div>
+}
+
+<div class="grid grid-side">
+    <div class="card">
+        <div class="card-head">
+            <h2>Export</h2>
+            <span class="muted small mono">@Model.Database</span>
+        </div>
+
+        <p class="small muted">
+            Downloads a single <span class="mono">.sql</span> file with the schema and every row of every table —
+            including <strong>app_users</strong>, so logins and passwords travel with the data.
+            Keep it private: it contains password hashes.
+        </p>
+
+        <div class="table-wrap">
+            <table class="data">
+                <thead>
+                <tr>
+                    <th>Table</th>
+                    <th class="right">Rows</th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var table in Model.Tables)
+                {
+                    <tr>
+                        <td class="mono">@table.Name</td>
+                        <td class="right money">@table.Rows</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="form-actions">
+            <a class="btn btn-primary" asp-page-handler="Export">Download backup (.sql)</a>
+            <span class="muted small">Saved to your Downloads folder.</span>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-head">
+            <h2>Restore</h2>
+        </div>
+
+        <div class="alert alert-warn small">
+            Restoring <strong>replaces everything</strong>: invoices, customers, payments, catalogue and logins.
+            A snapshot of the current database is saved first.
+        </div>
+
+        <form method="post" asp-page-handler="Restore" enctype="multipart/form-data">
+            <label>
+                <span>Upload a CraterNet .sql backup</span>
+                <input type="file" name="Upload" accept=".sql,text/plain" />
+            </label>
+
+            <label>
+                <span>…or enter the full path on this computer</span>
+                <input asp-for="ServerPath" placeholder="C:\backups\craternet-2026-11-28-020500.sql" />
+            </label>
+
+            <label class="checkbox">
+                <input asp-for="ConfirmRestore" />
+                <span>I understand this replaces the current data</span>
+            </label>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-danger">Restore database</button>
+            </div>
+        </form>
+
+        <hr class="divider" />
+
+        <p class="small muted mb-2">
+            Safety snapshots are written to<br />
+            <span class="mono path">@Model.BackupFolder</span>
+        </p>
+        <p class="small muted">
+            After a restore your current session stays open, but the login records may now differ —
+            sign out and back in to be sure you are using the restored account.
+        </p>
+    </div>
+</div>

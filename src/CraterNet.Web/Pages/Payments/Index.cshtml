@@ -1,0 +1,115 @@
+@page
+@model CraterNet.Web.Pages.Payments.IndexModel
+@{
+    ViewData["Title"] = "Payments";
+}
+
+<div class="page-head">
+    <div>
+        <h1>Payments</h1>
+        <p class="muted">@Model.Payments.Count payment(s)@(string.IsNullOrEmpty(Model.TotalText) ? "" : " · " + Model.TotalText + " received")</p>
+    </div>
+    <div class="gap">
+        <a class="btn btn-ghost" asp-page="/Invoices/Index">Go to invoices</a>
+        <a class="btn btn-primary" asp-page="/Payments/Create">Record payment</a>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.Flash))
+{
+    <div class="alert alert-success">@Model.Flash</div>
+}
+@if (!string.IsNullOrEmpty(Model.Notice))
+{
+    <div class="alert alert-warn">@Model.Notice</div>
+}
+
+<form method="get" class="filter-bar">
+    <label>
+        <span>Customer</span>
+        <input type="search" asp-for="Customer" placeholder="Customer name" />
+    </label>
+    <label>
+        <span>From</span>
+        <input asp-for="From" type="date" />
+    </label>
+    <label>
+        <span>To</span>
+        <input asp-for="To" type="date" />
+    </label>
+    <button type="submit" class="btn">Filter</button>
+    @if (Model.HasFilters)
+    {
+        <a class="btn btn-ghost" asp-page="/Payments/Index">Clear</a>
+    }
+</form>
+
+<div class="card">
+    @if (Model.Payments.Count == 0)
+    {
+        <div class="empty">
+            @if (Model.HasFilters)
+            {
+                <p><strong>No payments match these filters.</strong></p>
+                <p class="small">Try a different customer or date range.</p>
+                <a class="btn btn-sm" asp-page="/Payments/Index">Clear filters</a>
+            }
+            else
+            {
+                <p><strong>No payments recorded.</strong></p>
+                <p class="small">Use <a asp-page="/Payments/Create">Record payment</a> to receive money against an invoice.</p>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="data">
+                <thead>
+                <tr>
+                    <th>Number</th>
+                    <th>Date</th>
+                    <th>Invoice</th>
+                    <th>Customer</th>
+                    <th>Method</th>
+                    <th>Note</th>
+                    <th class="right">Amount</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var payment in Model.Payments)
+                {
+                    <tr>
+                        <td class="mono">@payment.PaymentNumber</td>
+                        <td class="nowrap">@payment.PaymentDate.ToString("dd MMM yyyy")</td>
+                        <td>
+                            @if (payment.InvoiceId is not null)
+                            {
+                                <a asp-page="/Invoices/View" asp-route-id="@payment.InvoiceId">@payment.InvoiceNumber</a>
+                            }
+                            else
+                            {
+                                <span class="muted">—</span>
+                            }
+                        </td>
+                        <td>@payment.CustomerName</td>
+                        <td>@payment.Method</td>
+                        <td class="muted">@payment.Notes</td>
+                        <td class="right money">@Money.Format(payment, payment.Amount)</td>
+                        <td class="right">
+                            <form method="post" asp-page-handler="Delete" asp-route-id="@payment.Id"
+                                  onsubmit="return confirm('Delete payment @payment.PaymentNumber?');">
+                                <input type="hidden" name="Customer" value="@Model.Customer" />
+                                <input type="hidden" name="From" value="@Model.From?.ToString("yyyy-MM-dd")" />
+                                <input type="hidden" name="To" value="@Model.To?.ToString("yyyy-MM-dd")" />
+                                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

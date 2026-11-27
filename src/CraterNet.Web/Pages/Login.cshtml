@@ -1,0 +1,30 @@
+@page
+@model CraterNet.Web.Pages.LoginModel
+@{
+    ViewData["Title"] = "Sign in";
+}
+
+<div class="auth-card">
+    <h1>Crater<strong style="color:var(--accent)">Net</strong></h1>
+    <p class="muted small">Sign in to manage invoices, customers and payments.</p>
+
+    @if (!string.IsNullOrEmpty(Model.Error))
+    {
+        <div class="alert alert-error">@Model.Error</div>
+    }
+
+    <form method="post">
+        <input type="hidden" asp-for="ReturnUrl" />
+        <label>
+            <span>Email</span>
+            <input asp-for="Email" type="email" autocomplete="username" autofocus required />
+        </label>
+        <label>
+            <span>Password</span>
+            <input asp-for="Password" type="password" autocomplete="current-password" required />
+        </label>
+        <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+    </form>
+</div>
+
+<p class="muted small center mt-2">Local app · <a href="https://github.com/crater-invoice-inc/crater" target="_blank" rel="noreferrer">Crater</a> compatible importer</p>

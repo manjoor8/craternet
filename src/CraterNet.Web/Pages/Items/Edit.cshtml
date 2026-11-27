@@ -1,0 +1,57 @@
+@page "{id:int?}"
+@model CraterNet.Web.Pages.Items.EditModel
+@{
+    ViewData["Title"] = Model.IsNew ? "Add item" : Model.Form.Name;
+}
+
+<div class="page-head">
+    <div>
+        <h1>@(Model.IsNew ? "Add item" : "Edit item")</h1>
+        <p class="muted">Catalogue items pre-fill invoice lines.</p>
+    </div>
+    <div class="gap">
+        <a class="btn btn-ghost" asp-page="/Items/Index">Back</a>
+        @if (!Model.IsNew)
+        {
+            <form method="post" asp-page-handler="Delete" asp-route-id="@Model.Form.Id"
+                  onsubmit="return confirm('Delete @Model.Form.Name?');">
+                <button type="submit" class="btn btn-danger">Delete</button>
+            </form>
+        }
+    </div>
+</div>
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="alert alert-error" asp-validation-summary="All"></div>
+}
+
+<form method="post">
+    <input type="hidden" asp-for="Form.Id" />
+
+    <div class="card">
+        <label>
+            <span>Name</span>
+            <input asp-for="Form.Name" autofocus />
+        </label>
+        <label>
+            <span>Description</span>
+            <textarea asp-for="Form.Description" rows="3"></textarea>
+        </label>
+        <div class="field-row field-row-2">
+            <label>
+                <span>Unit</span>
+                <input asp-for="Form.Unit" placeholder="pc, hr, day..." />
+            </label>
+            <label>
+                <span>Price</span>
+                <input asp-for="Form.UnitPrice" type="number" step="0.01" min="0" />
+            </label>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">@(Model.IsNew ? "Add item" : "Save item")</button>
+            <a class="btn" asp-page="/Items/Index">Cancel</a>
+        </div>
+    </div>
+</form>

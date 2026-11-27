@@ -1,0 +1,84 @@
+@model CraterNet.Web.Models.LineChartModel
+@{
+    string N(double value) => value.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
+}
+
+<figure class="chart@(Model.Wide ? " chart-wide" : "")" aria-labelledby="trend-title">
+    <figcaption class="chart-head">
+        <div>
+            <h2 id="trend-title">@Model.Title</h2>
+            <p class="chart-sub">@Model.Subtitle</p>
+        </div>
+        <ul class="chart-legend">
+            <li><span class="swatch swatch-a" aria-hidden="true"></span>@Model.SeriesAName</li>
+            <li><span class="swatch swatch-b" aria-hidden="true"></span>@Model.SeriesBName</li>
+        </ul>
+    </figcaption>
+
+    @if (!Model.HasData)
+    {
+        <div class="chart-empty">
+            <p>@Model.EmptyMessage</p>
+            <a class="btn btn-sm btn-primary" asp-page="@Model.EmptyActionPage">@Model.EmptyActionText</a>
+        </div>
+    }
+    else
+    {
+        <div class="chart-plot">
+            <div class="chart-y" aria-hidden="true">
+                <span>@Model.AxisTop</span>
+                <span>@Model.AxisMid</span>
+                <span>@Model.AxisBottom</span>
+            </div>
+            <div class="chart-canvas">
+                <div class="chart-gridlines" aria-hidden="true"><i></i><i></i><i></i></div>
+                <svg class="chart-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                    <polyline class="series series-a" points="@Model.PolylineA"></polyline>
+                    <polyline class="series series-b" points="@Model.PolylineB"></polyline>
+                </svg>
+
+                @foreach (var point in Model.Points)
+                {
+                    <div class="chart-col" tabindex="0" role="img" aria-label="@point.AriaLabel"
+                         style="left:@N(point.X)%;width:@N(Model.SlotWidth)%">
+                        <span class="dot dot-a" style="top:@N(point.YA)%"></span>
+                        <span class="dot dot-b" style="top:@N(point.YB)%"></span>
+                        <span class="chart-tip" aria-hidden="true">
+                            <strong>@point.TooltipTitle</strong>
+                            <span><i class="swatch swatch-a"></i>@Model.SeriesAName<b>@point.TooltipA</b></span>
+                            <span><i class="swatch swatch-b"></i>@Model.SeriesBName<b>@point.TooltipB</b></span>
+                        </span>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="chart-x" aria-hidden="true">
+            @foreach (var point in Model.Points)
+            {
+                <span>@point.Label</span>
+            }
+        </div>
+
+        <table class="visually-hidden">
+            <caption>@Model.TableCaption</caption>
+            <thead>
+            <tr>
+                <th scope="col">Month</th>
+                <th scope="col">@Model.SeriesAName</th>
+                <th scope="col">@Model.SeriesBName</th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var point in Model.Points)
+            {
+                <tr>
+                    <th scope="row">@point.TooltipTitle</th>
+                    <td>@point.TooltipA</td>
+                    <td>@point.TooltipB</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
+</figure>

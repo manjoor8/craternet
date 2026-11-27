@@ -1,0 +1,255 @@
+@page "{id:int}"
+@model CraterNet.Web.Pages.Invoices.ViewModel
+@{
+    ViewData["Title"] = Model.Invoice.InvoiceNumber;
+    var invoice = Model.Invoice;
+    var company = Model.Company;
+}
+
+<div class="page-head no-print">
+    <div>
+        <h1>@invoice.InvoiceNumber</h1>
+        <p class="muted">
+            @invoice.CustomerName ·
+            <span class="badge badge-@invoice.BadgeClass">@invoice.BadgeText</span>
+        </p>
+    </div>
+    <div class="gap">
+        @if (invoice.DueAmount > 0)
+        {
+            <a class="btn btn-primary" asp-page="/Payments/Create" asp-route-invoiceId="@invoice.Id">Receive payment</a>
+        }
+        <button type="button" class="btn" onclick="window.print()">Print / PDF</button>
+        <a class="btn" asp-page="/Invoices/Edit" asp-route-id="@invoice.Id">Edit</a>
+        <form method="post" asp-page-handler="Delete" asp-route-id="@invoice.Id"
+              onsubmit="return confirm('Delete @invoice.InvoiceNumber and all of its payments?');">
+            <button type="submit" class="btn btn-danger">Delete</button>
+        </form>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.Flash))
+{
+    <div class="alert alert-success no-print">@Model.Flash</div>
+}
+@if (!string.IsNullOrEmpty(Model.Error))
+{
+    <div class="alert alert-error no-print">@Model.Error</div>
+}
+
+<article class="invoice-sheet">
+    <div class="sheet-top">
+        <div class="sheet-company">
+            <h2>@company.Name</h2>
+            <div class="lines">
+                @if (!string.IsNullOrWhiteSpace(company.AddressLine1)) { <div>@company.AddressLine1</div> }
+                @if (!string.IsNullOrWhiteSpace(company.AddressLine2)) { <div>@company.AddressLine2</div> }
+                @if (!string.IsNullOrWhiteSpace(company.City) || !string.IsNullOrWhiteSpace(company.State) || !string.IsNullOrWhiteSpace(company.Zip))
+                {
+                    <div>@company.City@(string.IsNullOrWhiteSpace(company.City) ? "" : ", ")@company.State @company.Zip</div>
+                }
+                @if (!string.IsNullOrWhiteSpace(company.Country)) { <div>@company.Country</div> }
+                @if (!string.IsNullOrWhiteSpace(company.Phone)) { <div>@company.Phone</div> }
+                @if (!string.IsNullOrWhiteSpace(company.Email)) { <div>@company.Email</div> }
+                @if (!string.IsNullOrWhiteSpace(company.TaxId)) { <div>Tax ID: @company.TaxId</div> }
+            </div>
+        </div>
+        <div class="sheet-title">
+            <div class="title">Invoice</div>
+            <div class="number">@invoice.InvoiceNumber</div>
+            <div class="small muted">@invoice.Status</div>
+        </div>
+    </div>
+
+    <div class="sheet-meta">
+        <div class="block" style="flex:1 1 240px">
+            <div class="label">Bill to</div>
+            <div><strong>@invoice.CustomerName</strong></div>
+            @foreach (var line in Model.Customer?.BillingLines ?? Array.Empty<string>())
+            {
+                <div class="small">@line</div>
+            }
+            @if (!string.IsNullOrWhiteSpace(Model.Customer?.Email))
+            {
+                <div class="small muted">@Model.Customer!.Email</div>
+            }
+        </div>
+        <div class="block">
+            <div class="label">Invoice date</div>
+            <div>@invoice.InvoiceDate.ToString("dd MMM yyyy")</div>
+        </div>
+        <div class="block">
+            <div class="label">Due date</div>
+            <div>@invoice.DueDate.ToString("dd MMM yyyy")</div>
+        </div>
+        <div class="block">
+            <div class="label">Currency</div>
+            <div>@invoice.CurrencyCode</div>
+        </div>
+        @if (!string.IsNullOrWhiteSpace(invoice.ReferenceNumber))
+        {
+            <div class="block">
+                <div class="label">Reference</div>
+                <div>@invoice.ReferenceNumber</div>
+            </div>
+        }
+    </div>
+
+    <table class="sheet-table">
+        <thead>
+        <tr>
+            <th style="width:34px">#</th>
+            <th>Item</th>
+            <th class="r">Qty</th>
+            <th class="r">Rate</th>
+            <th class="r">Disc</th>
+            <th class="r">@company.TaxLabel</th>
+            <th class="r">Amount</th>
+        </tr>
+        </thead>
+        <tbody>
+        @for (var i = 0; i < invoice.Lines.Count; i++)
+        {
+            var line = invoice.Lines[i];
+            <tr>
+                <td class="muted">@(i + 1)</td>
+                <td>
+                    <div>@line.Name</div>
+                    @if (!string.IsNullOrWhiteSpace(line.Description))
+                    {
+                        <div class="desc">@line.Description</div>
+                    }
+                </td>
+                <td class="r">@line.Quantity.ToString("0.##") @line.Unit</td>
+                <td class="r">@Money.Format(invoice, line.UnitPrice)</td>
+                <td class="r">@(line.DiscountPercent > 0 ? $"{line.DiscountPercent:0.##}%" : "—")</td>
+                <td class="r">@(line.TaxPercent > 0 ? $"{line.TaxPercent:0.##}%" : "—")</td>
+                <td class="r">@Money.Format(invoice, line.LineTotal)</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+
+    <div class="sheet-totals">
+        <div class="totals-row"><span>Subtotal</span><span>@Money.Format(invoice, invoice.SubTotal)</span></div>
+        @if (invoice.DiscountAmount > 0)
+        {
+            <div class="totals-row"><span>Discount</span><span>−@Money.Format(invoice, invoice.DiscountAmount)</span></div>
+        }
+        @if (invoice.TaxAmount > 0)
+        {
+            <div class="totals-row"><span>@company.TaxLabel</span><span>@Money.Format(invoice, invoice.TaxAmount)</span></div>
+        }
+        <div class="totals-row grand"><span>Total</span><span>@Money.Format(invoice, invoice.Total)</span></div>
+        @if (invoice.PaidAmount > 0)
+        {
+            <div class="totals-row"><span>Paid</span><span>@Money.Format(invoice, invoice.PaidAmount)</span></div>
+            <div class="totals-row"><span><strong>Amount due</strong></span><span><strong>@Money.Format(invoice, invoice.DueAmount)</strong></span></div>
+        }
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(invoice.Notes))
+    {
+        <div class="sheet-notes">
+            <h4>Notes</h4>
+            @Html.Raw(HtmlNotes.Render(invoice.Notes))
+        </div>
+    }
+
+    @if (invoice.Payments.Count > 0)
+    {
+        <div class="sheet-notes">
+            <h4>Payments received</h4>
+            <table class="data" style="font-size:.86rem">
+                <tbody>
+                @foreach (var payment in invoice.Payments)
+                {
+                    <tr>
+                        <td class="nowrap">@payment.PaymentDate.ToString("dd MMM yyyy")</td>
+                        <td>@payment.PaymentNumber</td>
+                        <td>@(payment.Method ?? "—")</td>
+                        <td class="right money">@Money.Format(invoice, payment.Amount)</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <div class="sheet-foot">@company.Name · @invoice.InvoiceNumber</div>
+</article>
+
+<div class="card mt-2 no-print" id="payment">
+    <div class="card-head">
+        <h2>Record a payment</h2>
+        <span class="muted small">Outstanding: <strong>@Money.Format(invoice, invoice.DueAmount)</strong></span>
+    </div>
+
+    <form method="post" asp-page-handler="AddPayment" asp-route-id="@invoice.Id">
+        <div class="field-row field-row-3">
+            <label>
+                <span>Payment date</span>
+                <input asp-for="Input.PaymentDate" type="date" />
+            </label>
+            <label>
+                <span>Amount</span>
+                <input asp-for="Input.Amount" type="number" step="0.01" min="0" />
+            </label>
+            <label>
+                <span>Method</span>
+                <select asp-for="Input.Method">
+                    <option value="">—</option>
+                    @foreach (var method in Model.Methods)
+                    {
+                        <option value="@method">@method</option>
+                    }
+                </select>
+            </label>
+        </div>
+        <label>
+            <span>Note</span>
+            <input asp-for="Input.Notes" placeholder="Reference, cheque number..." />
+        </label>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Record payment</button>
+        </div>
+    </form>
+
+    @if (invoice.Payments.Count > 0)
+    {
+        <hr class="divider" />
+        <h3>Payments</h3>
+        <div class="table-wrap">
+            <table class="data">
+                <thead>
+                <tr>
+                    <th>Number</th>
+                    <th>Date</th>
+                    <th>Method</th>
+                    <th>Note</th>
+                    <th class="right">Amount</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var payment in invoice.Payments)
+                {
+                    <tr>
+                        <td class="mono">@payment.PaymentNumber</td>
+                        <td class="nowrap">@payment.PaymentDate.ToString("dd MMM yyyy")</td>
+                        <td>@(payment.Method ?? "—")</td>
+                        <td class="muted">@payment.Notes</td>
+                        <td class="right money">@Money.Format(invoice, payment.Amount)</td>
+                        <td class="right">
+                            <form method="post" asp-page-handler="DeletePayment" asp-route-id="@invoice.Id" asp-route-paymentId="@payment.Id"
+                                  onsubmit="return confirm('Delete payment @payment.PaymentNumber?');">
+                                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

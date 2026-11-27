@@ -1,0 +1,12 @@
+bin/
+obj/
+tools/
+.setup/
+data/
+*.user
+*.log
+App_Data/
+
+# personal data / machine state
+/*.sql
+db/my.ini

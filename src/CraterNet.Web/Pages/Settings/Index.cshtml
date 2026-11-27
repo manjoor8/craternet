@@ -1,0 +1,94 @@
+@page
+@model CraterNet.Web.Pages.Settings.IndexModel
+@{
+    ViewData["Title"] = "Settings";
+}
+
+<div class="page-head">
+    <div>
+        <h1>Settings</h1>
+        <p class="muted">Business details, currency and sign-in</p>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.Flash))
+{
+    <div class="alert alert-success">@Model.Flash</div>
+}
+@if (!string.IsNullOrEmpty(Model.Error))
+{
+    <div class="alert alert-error">@Model.Error</div>
+}
+
+<form method="post" asp-page-handler="Save">
+    <div class="card">
+        <div class="card-head"><h2>Business details</h2></div>
+        <div class="field-row field-row-2">
+            <label><span>Business name</span><input asp-for="Form.Name" /></label>
+            <label><span>Email</span><input asp-for="Form.Email" type="email" /></label>
+        </div>
+        <div class="field-row field-row-2">
+            <label><span>Address line 1</span><input asp-for="Form.AddressLine1" /></label>
+            <label><span>Address line 2</span><input asp-for="Form.AddressLine2" /></label>
+        </div>
+        <div class="field-row field-row-3">
+            <label><span>City</span><input asp-for="Form.City" /></label>
+            <label><span>State / region</span><input asp-for="Form.State" /></label>
+            <label><span>Postal code</span><input asp-for="Form.Zip" /></label>
+        </div>
+        <div class="field-row field-row-3">
+            <label><span>Country</span><input asp-for="Form.Country" /></label>
+            <label><span>Phone</span><input asp-for="Form.Phone" /></label>
+            <label><span>Tax ID / GSTIN</span><input asp-for="Form.TaxId" /></label>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-head"><h2>Currency and numbering</h2></div>
+        <div class="field-row field-row-3">
+            <label><span>Currency code</span><input asp-for="Form.CurrencyCode" placeholder="INR" /></label>
+            <label><span>Currency symbol</span><input asp-for="Form.CurrencySymbol" placeholder="₹" /></label>
+            <label><span>Decimal places</span><input asp-for="Form.CurrencyDecimals" type="number" min="0" max="4" /></label>
+        </div>
+        <div class="field-row field-row-3">
+            <label><span>Invoice prefix</span><input asp-for="Form.InvoicePrefix" placeholder="INV" /></label>
+            <label><span>Next invoice sequence</span><input asp-for="Form.InvoiceNextSequence" type="number" min="1" /></label>
+            <label><span>Tax label</span><input asp-for="Form.TaxLabel" placeholder="Tax / GST / VAT" /></label>
+        </div>
+        <label>
+            <span>Default invoice notes</span>
+            <textarea asp-for="Form.DefaultNotes" rows="5" placeholder="Bank details, payment terms..."></textarea>
+        </label>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save settings</button>
+        </div>
+    </div>
+</form>
+
+<div class="card">
+    <div class="card-head">
+        <h2>Change password</h2>
+        <span class="muted small">Signed in as @User.Identity?.Name</span>
+    </div>
+    <form method="post" asp-page-handler="Password">
+        <div class="field-row field-row-3">
+            <label><span>Current password</span><input asp-for="Password.Current" type="password" autocomplete="current-password" /></label>
+            <label><span>New password</span><input asp-for="Password.NewPassword" type="password" autocomplete="new-password" /></label>
+            <label><span>Repeat new password</span><input asp-for="Password.Confirm" type="password" autocomplete="new-password" /></label>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn">Update password</button>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-head"><h2>About</h2></div>
+    <dl class="kv">
+        <dt>Application</dt><dd>CraterNet 1.0</dd>
+        <dt>Runtime</dt><dd>@System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription</dd>
+        <dt>Database</dt><dd class="mono">@Model.Database</dd>
+        <dt>Invoices</dt><dd>@Model.InvoiceCount</dd>
+    </dl>
+</div>

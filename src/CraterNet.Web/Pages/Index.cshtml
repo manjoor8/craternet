@@ -1,0 +1,160 @@
+@page
+@model CraterNet.Web.Pages.IndexModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="page-head">
+    <div>
+        <h1>Dashboard</h1>
+        <p class="muted">@Model.Company.Name · @Model.ActiveCurrency.Code</p>
+    </div>
+    <div class="gap page-actions">
+        <a class="btn" asp-page="/Payments/Create">Record payment</a>
+        <a class="btn" asp-page="/Customers/Edit">Add customer</a>
+        <a class="btn btn-primary" asp-page="/Invoices/Edit">New invoice</a>
+    </div>
+</div>
+
+@if (Model.CurrencyTotals.Count > 1)
+{
+    <div class="currency-bar">
+        <span class="currency-bar-label">Currency</span>
+        <nav class="currency-switch" aria-label="Currency">
+            @foreach (var total in Model.CurrencyTotals)
+            {
+                var isActive = string.Equals(total.Code, Model.ActiveCurrency.Code, StringComparison.OrdinalIgnoreCase);
+                <a class="currency-pill@(isActive ? " is-active" : "")"
+                   asp-page="/Index" asp-route-currency="@total.Code"
+                   aria-current="@(isActive ? "page" : null)">
+                    <span class="currency-code">@total.Code</span>
+                    <span class="currency-amount">@Money.Format(total.ToInfo(), total.Due)</span>
+                    <span class="currency-note">due</span>
+                </a>
+            }
+        </nav>
+    </div>
+    <p class="small muted currency-hint">Each currency is tracked separately — amounts are never converted or added together.</p>
+}
+
+<div class="kpi-grid">
+    <section class="card stat stat-primary" aria-labelledby="kpi-outstanding">
+        <h2 class="label" id="kpi-outstanding">Outstanding</h2>
+        <p class="value red">@Money.Format(Model.ActiveCurrency, Model.Stats.TotalDue)</p>
+        @if (Model.OutstandingRows.Count > 1)
+        {
+            <ul class="stat-currencies" aria-label="Outstanding in other currencies">
+                @foreach (var row in Model.OutstandingRows.Where(row => !row.IsActive).Take(3))
+                {
+                    <li>
+                        <a asp-page="/Index" asp-route-currency="@row.Code">
+                            <span class="code">@row.Code</span>
+                            <span class="amount">@Money.Format(row.Currency, row.Value)</span>
+                        </a>
+                    </li>
+                }
+            </ul>
+        }
+        <p class="hint"><span class="badge badge-overdue">@Model.Stats.OverdueCount overdue</span></p>
+    </section>
+    <section class="card stat" aria-labelledby="kpi-collected">
+        <h2 class="label" id="kpi-collected">Collected</h2>
+        <p class="value green">@Money.Format(Model.ActiveCurrency, Model.Stats.TotalPaid)</p>
+        @if (Model.CollectedRows.Count > 1)
+        {
+            <ul class="stat-currencies" aria-label="Collected in other currencies">
+                @foreach (var row in Model.CollectedRows.Where(row => !row.IsActive).Take(3))
+                {
+                    <li>
+                        <a asp-page="/Index" asp-route-currency="@row.Code">
+                            <span class="code">@row.Code</span>
+                            <span class="amount">@Money.Format(row.Currency, row.Value)</span>
+                        </a>
+                    </li>
+                }
+            </ul>
+        }
+        <p class="hint">across @Model.Stats.InvoiceCount invoices</p>
+    </section>
+    <section class="card stat" aria-labelledby="kpi-invoiced">
+        <h2 class="label" id="kpi-invoiced">Invoiced</h2>
+        <p class="value">@Money.Format(Model.ActiveCurrency, Model.Stats.TotalInvoiced)</p>
+        @if (Model.InvoicedRows.Count > 1)
+        {
+            <ul class="stat-currencies" aria-label="Invoiced in other currencies">
+                @foreach (var row in Model.InvoicedRows.Where(row => !row.IsActive).Take(3))
+                {
+                    <li>
+                        <a asp-page="/Index" asp-route-currency="@row.Code">
+                            <span class="code">@row.Code</span>
+                            <span class="amount">@Money.Format(row.Currency, row.Value)</span>
+                        </a>
+                    </li>
+                }
+            </ul>
+        }
+        <p class="hint">all time</p>
+    </section>
+    <section class="card stat" aria-labelledby="kpi-customers">
+        <h2 class="label" id="kpi-customers">Customers</h2>
+        <p class="value accent">@Model.Stats.CustomerCount</p>
+        <p class="hint">@Model.Stats.ItemCount catalogue items</p>
+    </section>
+</div>
+
+<section class="chart-grid mt-2" aria-label="Business charts">
+    <partial name="_LineChart" model="Model.TrendChart" />
+    <partial name="_ColumnChart" model="Model.AgingChart" />
+    <partial name="_RankedBarChart" model="Model.BalancesChart" />
+</section>
+
+<div class="card mt-2">
+    <div class="card-head">
+        <h2>Recent invoices</h2>
+        <a class="btn btn-sm btn-ghost" asp-page="/Invoices/Index">View all</a>
+    </div>
+
+    @if (Model.Recent.Count == 0)
+    {
+        <div class="empty">
+            <p><strong>No invoices yet.</strong></p>
+            <p class="small">Create your first invoice, or restore a database backup from the <a asp-page="/Backup/Index">Backup</a> page.</p>
+            <a class="btn btn-primary" asp-page="/Invoices/Edit">New invoice</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="data stack">
+                <thead>
+                <tr>
+                    <th>Number</th>
+                    <th>Customer</th>
+                    <th>Date</th>
+                    <th>Due</th>
+                    <th class="right">Total</th>
+                    <th class="right">Due amount</th>
+                    <th>Status</th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var invoice in Model.Recent)
+                {
+                    <tr>
+                        <td class="strong cell-main">
+                            <a asp-page="/Invoices/View" asp-route-id="@invoice.Id">@invoice.InvoiceNumber</a>
+                            <span class="currency-tag">@invoice.CurrencyCode</span>
+                        </td>
+                        <td data-label="Customer">@invoice.CustomerName</td>
+                        <td class="nowrap" data-label="Date">@invoice.InvoiceDate.ToString("dd MMM yyyy")</td>
+                        <td class="nowrap" data-label="Due">@invoice.DueDate.ToString("dd MMM yyyy")</td>
+                        <td class="right money" data-label="Total">@Money.Format(invoice, invoice.Total)</td>
+                        <td class="right money" data-label="Due amount">@Money.Format(invoice, invoice.DueAmount)</td>
+                        <td data-label="Status"><span class="badge badge-@invoice.BadgeClass">@invoice.BadgeText</span></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

@@ -1,0 +1,67 @@
+@model CraterNet.Web.Models.ColumnChartModel
+@{
+    string N(double value) => value.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
+}
+
+<figure class="chart" aria-labelledby="aging-title">
+    <figcaption class="chart-head">
+        <div>
+            <h2 id="aging-title">@Model.Title</h2>
+            <p class="chart-sub">@Model.Subtitle</p>
+        </div>
+        @if (!string.IsNullOrEmpty(Model.AxisNote))
+        {
+            <span class="chart-axis-note" aria-hidden="true">Max @Model.AxisNote</span>
+        }
+    </figcaption>
+
+    @if (!Model.HasData)
+    {
+        <div class="chart-empty">
+            <p>@Model.EmptyMessage</p>
+        </div>
+    }
+    else
+    {
+        <div class="chart-cols">
+            @foreach (var item in Model.Items)
+            {
+                <div class="col" tabindex="0" role="img" aria-label="@item.AriaLabel">
+                    <span class="col-value" style="bottom:calc(@N(item.Height)% + 6px)">@item.ValueText</span>
+                    <span class="col-bar@(item.Emphasis ? " is-alert" : "")@(item.Height <= 0 ? " is-zero" : "")"
+                          style="height:@N(item.Height)%"></span>
+                    <span class="chart-tip" aria-hidden="true">
+                        <strong>@item.Label</strong>
+                        <span>@item.Tooltip</span>
+                    </span>
+                </div>
+            }
+        </div>
+
+        <div class="chart-x chart-x-cols" aria-hidden="true">
+            @foreach (var item in Model.Items)
+            {
+                <span>@item.Label</span>
+            }
+        </div>
+
+        <table class="visually-hidden">
+            <caption>@Model.TableCaption</caption>
+            <thead>
+            <tr>
+                <th scope="col">Age</th>
+                <th scope="col">Outstanding</th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var item in Model.Items)
+            {
+                <tr>
+                    <th scope="row">@item.Label</th>
+                    <td>@item.Tooltip</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
+</figure>

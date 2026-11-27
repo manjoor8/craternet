@@ -1,0 +1,17 @@
+@page
+@model CraterNet.Web.Pages.ErrorModel
+@{
+    ViewData["Title"] = "Something went wrong";
+}
+
+<div class="card">
+    <h1>Something went wrong</h1>
+    <p class="muted">The request could not be completed. Check the application console for details.</p>
+    @if (Model.ShowRequestId)
+    {
+        <p class="small mono">Request ID: @Model.RequestId</p>
+    }
+    <div class="form-actions">
+        <a class="btn btn-primary" asp-page="/Index">Back to dashboard</a>
+    </div>
+</div>

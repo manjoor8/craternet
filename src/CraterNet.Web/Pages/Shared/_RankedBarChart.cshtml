@@ -1,0 +1,59 @@
+@model CraterNet.Web.Models.RankedBarChartModel
+@{
+    string N(double value) => value.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
+}
+
+<figure class="chart" aria-labelledby="balances-title">
+    <figcaption class="chart-head">
+        <div>
+            <h2 id="balances-title">@Model.Title</h2>
+            <p class="chart-sub">@Model.Subtitle</p>
+        </div>
+    </figcaption>
+
+    @if (!Model.HasData)
+    {
+        <div class="chart-empty">
+            <p>@Model.EmptyMessage</p>
+        </div>
+    }
+    else
+    {
+        <ol class="ranked">
+            @foreach (var item in Model.Items)
+            {
+                <li>
+                    <a class="ranked-link" href="@item.Href" aria-label="@item.AriaLabel">
+                        <span class="ranked-row">
+                            <span class="ranked-name">@item.Label</span>
+                            <span class="ranked-value">@item.ValueText</span>
+                        </span>
+                        <span class="ranked-track" aria-hidden="true">
+                            <span class="ranked-fill" style="width:@N(item.Width)%"></span>
+                        </span>
+                        <span class="ranked-meta">@item.Tooltip</span>
+                    </a>
+                </li>
+            }
+        </ol>
+
+        <table class="visually-hidden">
+            <caption>@Model.TableCaption</caption>
+            <thead>
+            <tr>
+                <th scope="col">Customer</th>
+                <th scope="col">Outstanding</th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var item in Model.Items)
+            {
+                <tr>
+                    <th scope="row">@item.Label</th>
+                    <td>@item.ValueText</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
+</figure>

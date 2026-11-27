@@ -1,0 +1,196 @@
+@page "{id:int?}"
+@model CraterNet.Web.Pages.Invoices.EditModel
+@{
+    ViewData["Title"] = Model.IsNew ? "New invoice" : "Edit " + Model.Form.InvoiceNumber;
+}
+
+<div class="page-head">
+    <div>
+        <h1>@(Model.IsNew ? "New invoice" : "Edit invoice")</h1>
+        <p class="muted">@(Model.IsNew ? $"Next number: {Model.NextNumber}" : Model.Form.InvoiceNumber)</p>
+    </div>
+    <a class="btn btn-ghost" asp-page="/Invoices/Index">Back to invoices</a>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert alert-error">@Model.ErrorMessage</div>
+}
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="alert alert-error" asp-validation-summary="All"></div>
+}
+
+<form method="post" id="invoice-form">
+    <input type="hidden" asp-for="Form.Id" />
+
+    <div class="grid grid-side">
+        <div class="card">
+            <div class="card-head">
+                <h2>Invoice details</h2>
+            </div>
+
+            <div class="field-row field-row-4">
+                <label>
+                    <span>Customer</span>
+                    <select asp-for="Form.CustomerId" id="invoice-customer">
+                        <option value="0">— choose customer —</option>
+                        @foreach (var customer in Model.CustomerList)
+                        {
+                            <option value="@customer.Id" data-currency="@customer.CurrencyCode">@customer.Name</option>
+                        }
+                    </select>
+                    <span class="small muted"><a asp-page="/Customers/Edit" target="_blank">Add a customer</a></span>
+                </label>
+                <label>
+                    <span>Invoice number</span>
+                    <input asp-for="Form.InvoiceNumber" placeholder="@Model.NextNumber" autocomplete="off" />
+                </label>
+                <label>
+                    <span>Currency</span>
+                    <select asp-for="Form.CurrencyCode" id="invoice-currency">
+                        @foreach (var currency in Model.Currencies)
+                        {
+                            <option value="@currency.Code">@currency.Code — @currency.Symbol</option>
+                        }
+                    </select>
+                </label>
+                <label>
+                    <span>Reference</span>
+                    <input asp-for="Form.ReferenceNumber" autocomplete="off" />
+                </label>
+            </div>
+
+            <div class="field-row field-row-3">
+                <label>
+                    <span>Invoice date</span>
+                    <input asp-for="Form.InvoiceDate" type="date" />
+                </label>
+                <label>
+                    <span>Due date</span>
+                    <input asp-for="Form.DueDate" type="date" />
+                </label>
+                <label>
+                    <span>Status</span>
+                    <select asp-for="Form.Status">
+                        <option value="Draft">Draft</option>
+                        <option value="Sent">Sent</option>
+                        <option value="Completed">Completed</option>
+                    </select>
+                </label>
+            </div>
+
+            <hr class="divider" />
+
+            <table class="lines" id="lines">
+                <thead>
+                <tr>
+                    <th>Item / description</th>
+                    <th class="col-unit">Unit</th>
+                    <th class="col-num">Qty</th>
+                    <th class="col-num">Rate</th>
+                    <th class="col-pct">Disc %</th>
+                    <th class="col-pct">Tax %</th>
+                    <th class="col-total">Amount</th>
+                    <th class="col-x"></th>
+                </tr>
+                </thead>
+                <tbody>
+                @for (var i = 0; i < Model.Form.Lines.Count; i++)
+                {
+                    <tr class="line">
+                        <td>
+                            <input type="hidden" asp-for="Form.Lines[i].Id" />
+                            <input type="hidden" asp-for="Form.Lines[i].ItemId" />
+                            <input asp-for="Form.Lines[i].Name" class="line-name" list="catalog" placeholder="What are you billing for?" autocomplete="off" />
+                            <input asp-for="Form.Lines[i].Description" class="line-desc" placeholder="More detail (optional)" autocomplete="off" />
+                        </td>
+                        <td><input asp-for="Form.Lines[i].Unit" class="line-unit" placeholder="pc" autocomplete="off" /></td>
+                        <td><input asp-for="Form.Lines[i].Quantity" class="line-qty num" type="number" step="0.01" min="0" /></td>
+                        <td><input asp-for="Form.Lines[i].UnitPrice" class="line-price num" type="number" step="0.01" min="0" /></td>
+                        <td><input asp-for="Form.Lines[i].DiscountPercent" class="line-disc num" type="number" step="0.01" min="0" max="100" /></td>
+                        <td><input asp-for="Form.Lines[i].TaxPercent" class="line-tax num" type="number" step="0.01" min="0" max="100" /></td>
+                        <td class="col-total line-total">0.00</td>
+                        <td class="col-x"><button type="button" class="btn-icon remove-line" title="Remove line">&times;</button></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+
+            <button type="button" id="add-line" class="btn btn-ghost mt-1">+ Add line</button>
+
+            <datalist id="catalog">
+                @foreach (var item in Model.Catalog)
+                {
+                    <option value="@item.Name"></option>
+                }
+            </datalist>
+        </div>
+
+        <div class="card">
+            <h3 class="mt-0">Summary</h3>
+
+            <div class="totals">
+                <div class="totals-row"><span>Subtotal</span><span id="sum-subtotal">@Money.Format(Model.Company, 0)</span></div>
+                <div class="totals-row"><span>Discount</span><span id="sum-discount">@Money.Format(Model.Company, 0)</span></div>
+                <div class="totals-row"><span>@Model.Company.TaxLabel</span><span id="sum-tax">@Money.Format(Model.Company, 0)</span></div>
+                <div class="totals-row grand"><span>Total</span><span id="sum-total">@Money.Format(Model.Company, 0)</span></div>
+            </div>
+
+            <hr class="divider" />
+
+            <div class="field-row field-row-2">
+                <label>
+                    <span>Discount type</span>
+                    <select asp-for="Form.DiscountType">
+                        <option value="fixed">Amount</option>
+                        <option value="percent">Percent</option>
+                    </select>
+                </label>
+                <label>
+                    <span>Discount value</span>
+                    <input asp-for="Form.DiscountValue" type="number" step="0.01" min="0" />
+                </label>
+            </div>
+
+            <label>
+                <span>Notes (shown on the invoice)</span>
+                <textarea asp-for="Form.Notes" rows="6" placeholder="Payment terms, bank details, thank you note..."></textarea>
+            </label>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary grow">@(Model.IsNew ? "Create invoice" : "Save invoice")</button>
+                <a class="btn" asp-page="/Invoices/Index">Cancel</a>
+            </div>
+        </div>
+    </div>
+</form>
+
+<template id="line-template">
+    <tr class="line">
+        <td>
+            <input type="hidden" name="Form.Lines[__i__].Id" value="0" />
+            <input type="hidden" name="Form.Lines[__i__].ItemId" value="" />
+            <input name="Form.Lines[__i__].Name" class="line-name" list="catalog" placeholder="What are you billing for?" autocomplete="off" />
+            <input name="Form.Lines[__i__].Description" class="line-desc" placeholder="More detail (optional)" autocomplete="off" />
+        </td>
+        <td><input name="Form.Lines[__i__].Unit" class="line-unit" placeholder="pc" autocomplete="off" /></td>
+        <td><input name="Form.Lines[__i__].Quantity" class="line-qty num" type="number" step="0.01" min="0" value="1" /></td>
+        <td><input name="Form.Lines[__i__].UnitPrice" class="line-price num" type="number" step="0.01" min="0" value="0" /></td>
+        <td><input name="Form.Lines[__i__].DiscountPercent" class="line-disc num" type="number" step="0.01" min="0" max="100" value="0" /></td>
+        <td><input name="Form.Lines[__i__].TaxPercent" class="line-tax num" type="number" step="0.01" min="0" max="100" value="0" /></td>
+        <td class="col-total line-total">0.00</td>
+        <td class="col-x"><button type="button" class="btn-icon remove-line" title="Remove line">&times;</button></td>
+    </tr>
+</template>
+
+<script type="application/json" id="company-data">
+    @Html.Raw(System.Text.Json.JsonSerializer.Serialize(new { symbol = Model.Company.CurrencySymbol, decimals = Model.Company.CurrencyDecimals }))
+</script>
+<script type="application/json" id="catalog-data">
+    @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Catalog.Select(item => new { name = item.Name, unit = item.Unit, price = item.UnitPrice, description = item.Description })))
+</script>
+
+@section Scripts {
+    <script src="~/js/invoice.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,128 @@
+@page
+@model CraterNet.Web.Pages.Payments.CreateModel
+@{
+    ViewData["Title"] = "Record a payment";
+}
+
+<div class="page-head">
+    <div>
+        <h1>Record a payment</h1>
+        <p class="muted">Money received against an invoice</p>
+    </div>
+    <div class="gap">
+        <a class="btn btn-ghost" asp-page="/Payments/Index">Back to payments</a>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.Error))
+{
+    <div class="alert alert-error">@Model.Error</div>
+}
+
+@if (Model.OpenInvoices.Count == 0)
+{
+    <div class="card">
+        <div class="empty">
+            <p><strong>Nothing outstanding.</strong></p>
+            <p class="small">Every invoice is fully paid. <a asp-page="/Invoices/Index">View invoices</a></p>
+        </div>
+    </div>
+}
+else
+{
+    <div class="grid grid-side">
+        <div class="card">
+            <form method="post">
+                <label>
+                    <span>Invoice</span>
+                    <select asp-for="InvoiceId" id="invoice-select">
+                        @foreach (var invoice in Model.OpenInvoices)
+                        {
+                            <option value="@invoice.Id"
+                                    data-currency="@invoice.CurrencyCode"
+                                    data-due="@invoice.DueAmount.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)">
+                                @invoice.InvoiceNumber · @invoice.CustomerName · due @Money.Format(invoice, invoice.DueAmount)
+                            </option>
+                        }
+                    </select>
+                </label>
+
+                <div class="field-row field-row-3">
+                    <label>
+                        <span>Payment date</span>
+                        <input asp-for="PaymentDate" type="date" />
+                    </label>
+                    <label>
+                        <span>Amount received <span class="currency-tag" id="payment-currency">@Model.SelectedCurrencyCode</span></span>
+                        <input asp-for="Amount" type="number" step="0.01" min="0" id="payment-amount" />
+                    </label>
+                    <label>
+                        <span>Method</span>
+                        <select asp-for="Method">
+                            @foreach (var method in Model.Methods)
+                            {
+                                <option value="@method">@method</option>
+                            }
+                        </select>
+                    </label>
+                </div>
+
+                <label>
+                    <span>Note</span>
+                    <input asp-for="Notes" placeholder="Cheque number, transaction reference..." />
+                </label>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Record payment</button>
+                    <span class="muted small">The invoice's paid and due amounts update automatically.</span>
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3 class="mt-0">Outstanding</h3>
+
+            <ul class="outstanding-list">
+                @foreach (var total in Model.CurrencyTotals)
+                {
+                    <li>
+                        <span class="currency-code">@total.Code</span>
+                        <span class="outstanding-amount">@Money.Format(total.ToInfo(), total.Due)</span>
+                        <span class="outstanding-count">@total.OpenCount open</span>
+                    </li>
+                }
+            </ul>
+
+            <hr class="divider" />
+
+            <p class="small muted">Pick the invoice above, then confirm the amount received. Partial payments are fine — the invoice
+                stays open with the remaining balance.</p>
+
+            <a class="btn btn-sm btn-ghost" asp-page="/Invoices/Index">Browse all invoices</a>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        (function () {
+            var select = document.getElementById('invoice-select');
+            var amount = document.getElementById('payment-amount');
+            var code = document.getElementById('payment-currency');
+            if (!select || !amount) return;
+
+            function update(changed) {
+                var option = select.options[select.selectedIndex];
+                if (!option) return;
+                if (code) code.textContent = option.getAttribute('data-currency') || '';
+                if (changed) {
+                    amount.value = option.getAttribute('data-due') || '';
+                    amount.focus();
+                }
+            }
+
+            select.addEventListener('change', function () { update(true); });
+            update(false);
+        })();
+    </script>
+}
