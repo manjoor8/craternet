@@ -2,7 +2,7 @@ bin/
 obj/
 tools/
 .setup/
-data/
+/data/
 *.user
 *.log
 App_Data/
