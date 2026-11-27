@@ -49,8 +49,15 @@ var app = builder.Build();
 var appState = app.Services.GetRequiredService<AppState>();
 try
 {
+    var databaseTarget = app.Services.GetRequiredService<Db>().Builder();
+    app.Logger.LogInformation(
+        "CraterNet starting - environment {Environment}, content root {ContentRoot}, database {Server}:{Port}/{Database}",
+        app.Environment.EnvironmentName, app.Environment.ContentRootPath,
+        databaseTarget.Server, databaseTarget.Port, databaseTarget.Database);
+
     await using var scope = app.Services.CreateAsyncScope();
     await scope.ServiceProvider.GetRequiredService<SchemaInitializer>().EnsureAsync();
+    app.Logger.LogInformation("Database ready.");
 }
 catch (Exception ex)
 {
@@ -128,10 +135,11 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapRazorPages();
 
-app.MapGet("/health", async (Db database) =>
+app.MapGet("/health", async (IServiceProvider services) =>
 {
     try
     {
+        var database = services.GetRequiredService<Db>();
         await using var connection = await database.OpenAsync();
         await connection.ExecuteScalarAsync<string>("SELECT VERSION()");
         return Results.Json(new { status = "ok", database = database.Builder().Database });
@@ -139,7 +147,7 @@ app.MapGet("/health", async (Db database) =>
     catch (Exception ex)
     {
         return Results.Json(
-            new { status = "error", database = database.Builder().Database, error = ex.Message },
+            new { status = "error", error = ex.Message },
             statusCode: StatusCodes.Status503ServiceUnavailable);
     }
 });

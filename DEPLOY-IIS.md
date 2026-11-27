@@ -129,6 +129,31 @@ server's previous state is written to `App_Data\backups` first.
 
 ---
 
+## Logs
+
+The shipped `web.config` turns on IIS stdout logging, so the application's console output — including
+**start-up exceptions** — lands in a file:
+
+```xml
+<aspNetCore processPath="dotnet" arguments=".\CraterNet.Web.dll"
+            stdoutLogEnabled="true" stdoutLogFile=".\logs\stdout" hostingModel="inprocess" />
+```
+
+Each app-pool start writes `logs\stdout_<pid>_<timestamp>.log`. A healthy start looks like:
+
+```
+info: CraterNet.Web[0]
+      CraterNet starting - environment Production, content root C:\inetpub\craternet, database 127.0.0.1:3306/craternet
+info: CraterNet.Web[0]
+      Database ready.
+```
+
+* The `logs` folder **must exist** and be writable by the pool identity — the package ships it, but
+  check the ACL if the file never appears.
+* When IIS shows a bare 500, this file is the first place to look: the real exception is there.
+* ANCM does not rotate these files. Set `stdoutLogEnabled="false"` once the deployment is stable.
+* Running the DLL directly (no IIS) prints the same output to the console.
+
 ## When IIS shows only "500 - Internal server error"
 
 IIS hides the reason behind its generic page. Work through this in order:
@@ -149,7 +174,8 @@ IIS hides the reason behind its generic page. Work through this in order:
    unavailable* page naming the server, port and exact error, and it retries every 10 seconds — start
    MariaDB and refresh.
 
-4. **`/health` also 500s?** The app never started. Re-check the Hosting Bundle and the
+4. **Look in `logs\stdout_*.log`** next to the app — the start-up exception is written there.
+5. **`/health` also 500s?** The app never started. Re-check the Hosting Bundle and the
    `AspNetCoreModuleV2` module, then read *Event Viewer → Windows Logs → Application* for
    `IIS AspNetCore Module V2`.
 

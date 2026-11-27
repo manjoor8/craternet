@@ -9,7 +9,9 @@ public static class Diagnostics
 {
     public static string Page(string error, IServiceProvider services)
     {
-        var db = services.GetService<Db>();
+        Db? db = null;
+        try { db = services.GetService<Db>(); } catch { /* invalid connection string */ }
+
         var builder = db?.Builder();
         var target = builder is null
             ? "(connection string missing)"
@@ -68,7 +70,9 @@ public static class Diagnostics
                       (<code>'user'@'%'</code> rather than <code>'user'@'localhost'</code>).</li>
                 </ol>
                 <p class="foot">This page retries the connection every 10 seconds — start the database and refresh.
-                   Machine-readable status: <a href="/health">/health</a></p>
+                   Machine-readable status: <a href="/health">/health</a>.
+                   The same details are written to <code>logs\stdout_*.log</code> next to the application
+                   when IIS stdout logging is enabled (the shipped <code>web.config</code> turns it on).</p>
               </div>
             </main>
             </body>

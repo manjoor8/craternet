@@ -7,12 +7,19 @@
     <RootNamespace>CraterNet.Web</RootNamespace>
     <AssemblyName>CraterNet.Web</AssemblyName>
     <InvariantGlobalization>false</InvariantGlobalization>
+    <!-- Ship our web.config verbatim so IIS stdout logging stays enabled. -->
+    <IsTransformWebConfigDisabled>true</IsTransformWebConfigDisabled>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="BCrypt.Net-Next" Version="4.2.1" />
     <PackageReference Include="Dapper" Version="2.1.100" />
     <PackageReference Include="MySqlConnector" Version="2.6.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- ANCM does not create the folder; it must exist before the app writes stdout logs. -->
+    <Content Include="logs\.gitkeep" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
