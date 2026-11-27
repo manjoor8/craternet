@@ -91,6 +91,9 @@
                             {
                                 <a class="btn btn-sm" asp-page="/Payments/Create" asp-route-invoiceId="@invoice.Id">Receive</a>
                             }
+                            <form method="post" asp-page-handler="Clone" asp-route-id="@invoice.Id" class="inline-form">
+                                <button type="submit" class="btn btn-sm btn-ghost" title="Create a new draft with the same lines">Clone</button>
+                            </form>
                             <a class="btn btn-sm btn-ghost" asp-page="/Invoices/Edit" asp-route-id="@invoice.Id">Edit</a>
                         </td>
                     </tr>

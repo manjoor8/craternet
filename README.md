@@ -73,7 +73,8 @@ git-ignored).
   discount %, tax %), invoice-level discount (amount or %), notes, status
   (Draft / Sent / Completed), automatic numbering `INV-{year}{sequence}`.
 * **Clone an invoice** – duplicates the customer, lines, discount, currency and notes into a new
-  draft dated today, keeping the original payment term; number and payments are not copied.
+  draft dated today, keeping the original payment term; number and payments are not copied. Available
+  from the invoice page and from the **Clone** button on each row of the invoice list.
 * **Multi-currency** – every invoice carries its own currency (INR, USD, GBP, EUR, …); customers
   have a default currency that pre-fills new invoices. Totals are **never added across currencies**:
   the dashboard has a currency switcher and shows per-currency figures.
@@ -99,6 +100,8 @@ git-ignored).
 | Start app (and DB) | `start.cmd` or `scripts\start-app.ps1` |
 | Download a full backup | **Backup** page → `Download backup (.sql)` |
 | Restore a backup | **Backup** page → upload → `Restore database` |
+| Stop / start the IIS site | `scripts\stop-iis.ps1` / `scripts\start-iis.ps1` |
+| Deploy a package to IIS | `scripts\deploy-iis.ps1 -PackageZip <zip>` |
 | Start database only | `powershell -ExecutionPolicy Bypass -File scripts\start-db.ps1` |
 | Stop database | `powershell -ExecutionPolicy Bypass -File scripts\stop-db.ps1` |
 | Import a backup | `scripts\import-backup.ps1 -Path <file.sql> [-Replace]` |

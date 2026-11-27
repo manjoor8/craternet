@@ -955,3 +955,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: non
 .currency-bar .currency-switch { margin-bottom: 0; }
 /* long file paths must wrap inside cards */
 .path { overflow-wrap: anywhere; word-break: break-word; }
+/* small action forms inside table rows */
+.inline-form { display: inline; margin: 0; }
+.inline-form button { vertical-align: middle; }

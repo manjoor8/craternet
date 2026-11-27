@@ -158,6 +158,36 @@ info: CraterNet.Web[0]
 * ANCM does not rotate these files. Set `stdoutLogEnabled="false"` once the deployment is stable.
 * Running the DLL directly (no IIS) prints the same output to the console.
 
+## Deploying an update
+
+The `scripts` folder has helpers for the server (copy it there, or run from a clone of the repo):
+
+| Script | What it does |
+| --- | --- |
+| `stop-iis.ps1` | Stops the site, then the app pool, and waits until both report `Stopped` |
+| `start-iis.ps1` | Starts the pool then the site; optional `-HealthUrl` probe |
+| `deploy-iis.ps1` | Full cycle: stop -> back up config -> copy the zip -> start -> health check |
+
+```powershell
+# manual: stop, copy files yourself, start again
+powershell -ExecutionPolicy Bypass -File stop-iis.ps1
+# ... copy the new files into C:\inetpub\craternet ...
+powershell -ExecutionPolicy Bypass -File start-iis.ps1 -HealthUrl http://localhost/health
+
+# or the whole cycle in one command
+powershell -ExecutionPolicy Bypass -File deploy-iis.ps1 `
+    -PackageZip C:\temp\craternet-iis.zip -HealthUrl http://localhost/health
+```
+
+Defaults: `-SiteName CraterNet -AppPoolName CraterNet -SitePath C:\inetpub\craternet`. All three need an
+**elevated** PowerShell and the IIS management tools; if the `WebAdministration` module is absent they
+fall back to `appcmd.exe`.
+
+`deploy-iis.ps1` **keeps the server's `appsettings.json` and `web.config`** — it copies the current ones
+to `craternet-config-<timestamp>` beside the site and does not overwrite the connection string, unless
+you pass `-OverwriteConfig`. If the copy fails after stopping, it starts the site again with the previous
+files.
+
 ## When IIS shows only "500 - Internal server error"
 
 IIS hides the reason behind its generic page. Work through this in order:
