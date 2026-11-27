@@ -129,13 +129,37 @@ server's previous state is written to `App_Data\backups` first.
 
 ---
 
+## When IIS shows only "500 - Internal server error"
+
+IIS hides the reason behind its generic page. Work through this in order:
+
+1. **Run the built-in probe** on the server (it ships next to the app):
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File diagnose-iis.ps1
+   ```
+
+   It checks the runtime, the ASP.NET Core Module, the site files, `App_Data` permissions and the
+   database port, then starts the app once on port 5099 and prints its **real** start-up error.
+
+2. **Open `/health`** in the browser. If the app starts, it answers
+   `{"status":"ok","database":"craternet"}` or a `503` with the database error.
+
+3. **Database unreachable?** The app no longer crashes at start-up: you get a *503 — database
+   unavailable* page naming the server, port and exact error, and it retries every 10 seconds — start
+   MariaDB and refresh.
+
+4. **`/health` also 500s?** The app never started. Re-check the Hosting Bundle and the
+   `AspNetCoreModuleV2` module, then read *Event Viewer → Windows Logs → Application* for
+   `IIS AspNetCore Module V2`.
+
 ## Troubleshooting
 
 | Symptom | Likely cause |
 | --- | --- |
 | HTTP 500.31 | ASP.NET Core 10 runtime missing — install the Hosting Bundle |
 | HTTP 500.19 | `AspNetCoreModuleV2` not installed / bad `web.config` |
-| HTTP 500.30 | App failed to start — usually the database connection string |
+| HTTP 500.30 | App failed to start — usually the database connection string (run `diagnose-iis.ps1`) |
 | Empty page / 502.5 | Worker process crashed; enable stdout logging (below) |
 | “Connection string 'Default' is not configured” | `appsettings.json` missing or not beside the DLL |
 | Restore fails with permission denied | Pool identity cannot write `App_Data` |

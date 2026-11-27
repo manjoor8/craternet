@@ -1,3 +1,5 @@
+using CraterNet.Web;
+using Dapper;
 using CraterNet.Web.Data;
 using CraterNet.Web.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -30,6 +32,7 @@ builder.Services
 builder.Services.AddAuthorization();
 
 builder.Services.AddSingleton<Db>();
+builder.Services.AddSingleton<AppState>();
 builder.Services.AddScoped<SchemaInitializer>();
 builder.Services.AddScoped<CompanyService>();
 builder.Services.AddScoped<CurrencyService>();
@@ -43,9 +46,17 @@ builder.Services.AddScoped<DatabaseBackupService>();
 
 var app = builder.Build();
 
-await using (var scope = app.Services.CreateAsyncScope())
+var appState = app.Services.GetRequiredService<AppState>();
+try
 {
+    await using var scope = app.Services.CreateAsyncScope();
     await scope.ServiceProvider.GetRequiredService<SchemaInitializer>().EnsureAsync();
+}
+catch (Exception ex)
+{
+    // Do not crash the worker process: surface the real reason in the browser and on /health.
+    appState.DatabaseError = ex.Message;
+    app.Logger.LogError(ex, "Database initialisation failed");
 }
 
 if (IsCliCommand(cliArgs))
@@ -74,10 +85,65 @@ else
 }
 
 app.UseStaticFiles();
+
+// While the database is unreachable, replace every page with a readable diagnosis
+// instead of letting IIS show its generic 500 page.
+app.Use(async (context, next) =>
+{
+    if (appState.DatabaseError is null || context.Request.Path.StartsWithSegments("/health"))
+    {
+        await next();
+        return;
+    }
+
+    // Retry occasionally so starting the database later fixes the site without recycling the pool.
+    if (DateTime.UtcNow - appState.LastAttemptUtc > TimeSpan.FromSeconds(10))
+    {
+        appState.LastAttemptUtc = DateTime.UtcNow;
+        try
+        {
+            await context.RequestServices.GetRequiredService<SchemaInitializer>()
+                .EnsureAsync(context.RequestAborted);
+            appState.DatabaseError = null;
+        }
+        catch (Exception ex)
+        {
+            appState.DatabaseError = ex.Message;
+        }
+    }
+
+    if (appState.DatabaseError is null)
+    {
+        await next();
+        return;
+    }
+
+    context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+    context.Response.ContentType = "text/html; charset=utf-8";
+    await context.Response.WriteAsync(Diagnostics.Page(appState.DatabaseError, context.RequestServices));
+});
+
 app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapRazorPages();
+
+app.MapGet("/health", async (Db database) =>
+{
+    try
+    {
+        await using var connection = await database.OpenAsync();
+        await connection.ExecuteScalarAsync<string>("SELECT VERSION()");
+        return Results.Json(new { status = "ok", database = database.Builder().Database });
+    }
+    catch (Exception ex)
+    {
+        return Results.Json(
+            new { status = "error", database = database.Builder().Database, error = ex.Message },
+            statusCode: StatusCodes.Status503ServiceUnavailable);
+    }
+});
+
 app.Run();
 /// <summary>
 /// Only the known verbs switch the app into command-line mode. Anything else — for example
