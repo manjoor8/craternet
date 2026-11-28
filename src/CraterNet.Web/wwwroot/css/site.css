@@ -38,7 +38,7 @@ body {
     margin: 0;
     background: var(--bg);
     color: var(--text);
-    font-family: "Segoe UI", Inter, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    font-family: "Segoe UI", Arial, Helvetica, sans-serif;
     font-size: 15px;
     line-height: 1.5;
 }
@@ -398,6 +398,7 @@ table.lines .line-desc { margin-top: .2rem; font-size: .82rem; padding: .25rem .
     padding: 2.1rem 2.6rem 1.85rem;
     max-width: 880px;
     margin: 0 auto;
+    font-family: "Segoe UI", Arial, Helvetica, sans-serif;
 }
 .sheet-top { display: flex; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; }
 .sheet-company h2 { font-size: 1.15rem; margin-bottom: .25rem; letter-spacing: -.01em; }
