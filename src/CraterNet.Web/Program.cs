@@ -135,6 +135,8 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapRazorPages();
 
+var buildStamp = BuildStamp();
+
 app.MapGet("/health", async (IServiceProvider services) =>
 {
     try
@@ -142,12 +144,12 @@ app.MapGet("/health", async (IServiceProvider services) =>
         var database = services.GetRequiredService<Db>();
         await using var connection = await database.OpenAsync();
         await connection.ExecuteScalarAsync<string>("SELECT VERSION()");
-        return Results.Json(new { status = "ok", database = database.Builder().Database });
+        return Results.Json(new { status = "ok", database = database.Builder().Database, build = buildStamp });
     }
     catch (Exception ex)
     {
         return Results.Json(
-            new { status = "error", error = ex.Message },
+            new { status = "error", error = ex.Message, build = buildStamp },
             statusCode: StatusCodes.Status503ServiceUnavailable);
     }
 });
@@ -163,4 +165,11 @@ static bool IsCliCommand(string[] arguments)
 
     var command = arguments[0].Trim().ToLowerInvariant();
     return command is "import" or "reset-password" or "info";
+}
+static string BuildStamp()
+{
+    var location = typeof(AppState).Assembly.Location;
+    return string.IsNullOrEmpty(location) || !File.Exists(location)
+        ? "unknown"
+        : File.GetLastWriteTime(location).ToString("yyyy-MM-dd HH:mm");
 }

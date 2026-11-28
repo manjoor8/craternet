@@ -18,6 +18,7 @@ public sealed class IndexModel(CompanyService companies, AuthService auth, Invoi
     public string? Error { get; private set; }
     public string Database { get; private set; } = "";
     public int InvoiceCount { get; private set; }
+    public string Build { get; private set; } = "unknown";
 
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
@@ -100,6 +101,10 @@ public sealed class IndexModel(CompanyService companies, AuthService auth, Invoi
     {
         var company = await companies.GetAsync(cancellationToken);
         Database = db.DisplayTarget();
+        var location = typeof(AppState).Assembly.Location;
+        Build = string.IsNullOrEmpty(location) || !System.IO.File.Exists(location)
+            ? "unknown"
+            : System.IO.File.GetLastWriteTime(location).ToString("yyyy-MM-dd HH:mm");
         InvoiceCount = (await invoices.StatsAsync(company.CurrencyCode, cancellationToken)).InvoiceCount;
 
         // Keep whatever the user typed when the page is redisplayed after a validation error.
