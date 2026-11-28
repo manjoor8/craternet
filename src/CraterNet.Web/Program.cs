@@ -168,8 +168,18 @@ static bool IsCliCommand(string[] arguments)
 }
 static string BuildStamp()
 {
-    var location = typeof(AppState).Assembly.Location;
-    return string.IsNullOrEmpty(location) || !File.Exists(location)
-        ? "unknown"
-        : File.GetLastWriteTime(location).ToString("yyyy-MM-dd HH:mm");
+    // newest of the assembly and the stylesheet, so CSS-only deployments also show a new stamp
+    var candidates = new[]
+    {
+        typeof(AppState).Assembly.Location,
+        Path.Combine(AppContext.BaseDirectory, "wwwroot", "css", "site.css")
+    };
+
+    var newest = candidates
+        .Where(path => !string.IsNullOrEmpty(path) && File.Exists(path))
+        .Select(File.GetLastWriteTime)
+        .DefaultIfEmpty(DateTime.MinValue)
+        .Max();
+
+    return newest == DateTime.MinValue ? "unknown" : newest.ToString("yyyy-MM-dd HH:mm");
 }

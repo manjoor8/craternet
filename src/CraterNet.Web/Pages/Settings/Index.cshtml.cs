@@ -101,10 +101,17 @@ public sealed class IndexModel(CompanyService companies, AuthService auth, Invoi
     {
         var company = await companies.GetAsync(cancellationToken);
         Database = db.DisplayTarget();
-        var location = typeof(AppState).Assembly.Location;
-        Build = string.IsNullOrEmpty(location) || !System.IO.File.Exists(location)
-            ? "unknown"
-            : System.IO.File.GetLastWriteTime(location).ToString("yyyy-MM-dd HH:mm");
+        var candidates = new[]
+        {
+            typeof(AppState).Assembly.Location,
+            Path.Combine(AppContext.BaseDirectory, "wwwroot", "css", "site.css")
+        };
+        var newest = candidates
+            .Where(path => !string.IsNullOrEmpty(path) && System.IO.File.Exists(path))
+            .Select(System.IO.File.GetLastWriteTime)
+            .DefaultIfEmpty(DateTime.MinValue)
+            .Max();
+        Build = newest == DateTime.MinValue ? "unknown" : newest.ToString("yyyy-MM-dd HH:mm");
         InvoiceCount = (await invoices.StatsAsync(company.CurrencyCode, cancellationToken)).InvoiceCount;
 
         // Keep whatever the user typed when the page is redisplayed after a validation error.
