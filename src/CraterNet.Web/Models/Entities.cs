@@ -79,7 +79,14 @@ public sealed class Customer
     public IReadOnlyList<string> ShippingLines =>
         BuildAddressLines(ShippingLine1, ShippingLine2, ShippingCity, ShippingState, ShippingZip, ShippingCountry);
 
-    /// <summary>Street lines, then "City, State, PIN" on one line, then the country.</summary>
+    /// <summary>
+    /// Street lines, then "City, State, PIN" on one line, then the country.
+    /// Every line except the first and the last ends with a comma, matching the Crater invoices:
+    ///   128 high street
+    ///   Ponders end,
+    ///   EN3 4ES,
+    ///   United Kingdom
+    /// </summary>
     private static IReadOnlyList<string> BuildAddressLines(
         string? line1, string? line2, string? city, string? state, string? zip, string? country)
     {
@@ -94,6 +101,11 @@ public sealed class Customer
 
         if (locality.Length > 0) lines.Add(locality);
         if (!string.IsNullOrWhiteSpace(country)) lines.Add(country.Trim());
+
+        for (var index = 1; index < lines.Count - 1; index++)
+        {
+            lines[index] += ",";
+        }
 
         return lines;
     }
