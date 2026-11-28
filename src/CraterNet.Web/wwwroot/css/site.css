@@ -422,7 +422,7 @@ table.lines .line-desc { margin-top: .2rem; font-size: .82rem; padding: .25rem .
 .sheet-table td.r, .sheet-table th.r { text-align: right; font-variant-numeric: tabular-nums; }
 .sheet-table .desc { color: var(--muted); font-size: .84rem; white-space: pre-wrap; }
 .sheet-totals { margin-left: auto; width: 320px; margin-top: 1rem; }
-.sheet-notes { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: .9rem; color: #3c4753; }
+.sheet-notes { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: .775rem; color: #3c4753; } /* bank details / notes: 2px smaller than .9rem */
 .sheet-notes h4 { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: .35rem; }
 .sheet-notes p { margin: 0 0 .4rem; }
 .sheet-foot { margin-top: 2rem; font-size: .8rem; color: var(--muted); text-align: center; }
