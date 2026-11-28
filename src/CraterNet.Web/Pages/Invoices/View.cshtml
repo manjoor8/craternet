@@ -62,9 +62,9 @@
             <div class="lines">
                 @if (!string.IsNullOrWhiteSpace(company.AddressLine1)) { <div>@company.AddressLine1</div> }
                 @if (!string.IsNullOrWhiteSpace(company.AddressLine2)) { <div>@company.AddressLine2</div> }
-                @if (!string.IsNullOrWhiteSpace(company.City) || !string.IsNullOrWhiteSpace(company.State) || !string.IsNullOrWhiteSpace(company.Zip))
+                @if (!string.IsNullOrWhiteSpace(company.CityStateZip))
                 {
-                    <div>@company.City@(string.IsNullOrWhiteSpace(company.City) ? "" : ", ")@company.State @company.Zip</div>
+                    <div>@company.CityStateZip</div>
                 }
                 @if (!string.IsNullOrWhiteSpace(company.Country)) { <div>@company.Country</div> }
                 @if (!string.IsNullOrWhiteSpace(company.Phone)) { <div>@company.Phone</div> }

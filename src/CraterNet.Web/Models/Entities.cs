@@ -21,6 +21,10 @@ public sealed class Company
     public string? DefaultNotes { get; set; }
     public string TaxLabel { get; set; } = "Tax";
 
+    /// <summary>"City, State, PIN" on a single line, skipping empty parts.</summary>
+    public string CityStateZip =>
+        string.Join(", ", new[] { City, State, Zip }.Where(part => !string.IsNullOrWhiteSpace(part)));
+
     public string AddressOneLine
     {
         get
@@ -69,10 +73,29 @@ public sealed class Customer
     public int OtherCurrencyCount { get; set; }
 
     public IReadOnlyList<string> BillingLines =>
-        new[] { BillingLine1, BillingLine2, BillingCity, BillingState, BillingZip, BillingCountry }
-            .Where(p => !string.IsNullOrWhiteSpace(p))
-            .Select(p => p!)
-            .ToList();
+        BuildAddressLines(BillingLine1, BillingLine2, BillingCity, BillingState, BillingZip, BillingCountry);
+
+    public IReadOnlyList<string> ShippingLines =>
+        BuildAddressLines(ShippingLine1, ShippingLine2, ShippingCity, ShippingState, ShippingZip, ShippingCountry);
+
+    /// <summary>Street lines, then "City, State, PIN" on one line, then the country.</summary>
+    private static IReadOnlyList<string> BuildAddressLines(
+        string? line1, string? line2, string? city, string? state, string? zip, string? country)
+    {
+        var lines = new List<string>(4);
+
+        if (!string.IsNullOrWhiteSpace(line1)) lines.Add(line1.Trim());
+        if (!string.IsNullOrWhiteSpace(line2)) lines.Add(line2.Trim());
+
+        var locality = string.Join(", ", new[] { city, state, zip }
+            .Where(part => !string.IsNullOrWhiteSpace(part))
+            .Select(part => part!.Trim()));
+
+        if (locality.Length > 0) lines.Add(locality);
+        if (!string.IsNullOrWhiteSpace(country)) lines.Add(country.Trim());
+
+        return lines;
+    }
 }
 
 public sealed class Item
