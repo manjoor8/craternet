@@ -75,9 +75,11 @@
         <div class="sheet-title">
             <div class="title">Invoice</div>
             <div class="number">@invoice.InvoiceNumber</div>
-            <div class="small muted">@invoice.Status</div>
+            <div class="badge badge-@invoice.BadgeClass sheet-badge">@invoice.BadgeText</div>
         </div>
     </div>
+
+    <div class="sheet-rule"></div>
 
     <div class="sheet-meta">
         <div class="block" style="flex:1 1 300px">
@@ -162,7 +164,7 @@
         @if (invoice.PaidAmount > 0)
         {
             <div class="totals-row"><span>Paid</span><span>@Money.Format(invoice, invoice.PaidAmount)</span></div>
-            <div class="totals-row"><span><strong>Amount due</strong></span><span><strong>@Money.Format(invoice, invoice.DueAmount)</strong></span></div>
+            <div class="totals-row due"><span><strong>Amount due</strong></span><span><strong>@Money.Format(invoice, invoice.DueAmount)</strong></span></div>
         }
     </div>
 

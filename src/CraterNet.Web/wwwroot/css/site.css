@@ -388,50 +388,60 @@ table.lines .line-desc { margin-top: .2rem; font-size: .82rem; padding: .25rem .
     font-weight: 700;
 }
 
-/* ---------- invoice sheet ---------- */
+/* ---------- invoice sheet (design A - compact) ---------- */
 
 .invoice-sheet {
     background: #fff;
     border: 1px solid var(--border);
     border-radius: var(--radius);
     box-shadow: var(--shadow);
-    padding: 2.2rem 2.4rem;
+    padding: 2.1rem 2.6rem 1.85rem;
     max-width: 880px;
     margin: 0 auto;
 }
-.sheet-top { display: flex; justify-content: space-between; gap: 2rem; flex-wrap: wrap; }
-.sheet-company h2 { font-size: 1.25rem; margin-bottom: .35rem; }
-.sheet-company .lines { color: #3c4753; font-size: .9rem; line-height: 1.45; }
+.sheet-top { display: flex; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; }
+.sheet-company h2 { font-size: 1.15rem; margin-bottom: .25rem; letter-spacing: -.01em; }
+.sheet-company .lines { color: #3c4753; font-size: .72rem; line-height: 1.5; }
 .sheet-title { text-align: right; }
-.sheet-title .title { font-size: 1.9rem; font-weight: 700; letter-spacing: .06em; color: #8b95a1; text-transform: uppercase; }
-.sheet-title .number { font-weight: 650; margin-top: .1rem; }
-.sheet-meta { display: flex; gap: 2rem; margin: 1.6rem 0; flex-wrap: wrap; }
-.sheet-meta .block { min-width: 140px; }
-.sheet-meta .block .label { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 650; margin-bottom: .2rem; }
-.sheet-table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+.sheet-title .title { font-size: 2rem; font-weight: 300; letter-spacing: .18em; color: var(--accent); text-transform: uppercase; line-height: 1; }
+.sheet-title .number { font-weight: 650; font-size: .92rem; margin-top: .4rem; }
+.sheet-badge { font-size: .62rem; margin-top: .4rem; }
+.sheet-rule { height: 2px; background: var(--accent); margin: .85rem 0 .95rem; }
+.sheet-meta { display: flex; gap: 1.1rem; margin: .9rem 0 .7rem; flex-wrap: wrap; }
+.sheet-meta .block { min-width: 120px; }
+.sheet-meta .block .label { font-size: .66rem; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); font-weight: 650; margin-bottom: .15rem; }
+.sheet-meta .block > div:not(.label) { font-size: .8rem; }
+.sheet-table { width: 100%; border-collapse: collapse; margin-top: .35rem; }
 .sheet-table th {
     text-align: left;
-    font-size: .72rem;
-    letter-spacing: .05em;
+    font-size: .66rem;
+    letter-spacing: .12em;
     text-transform: uppercase;
     color: var(--muted);
-    border-bottom: 2px solid var(--border-strong);
-    padding: .5rem .55rem;
+    border-bottom: 1.5px solid var(--border-strong);
+    padding: .3rem .45rem;
+    font-weight: 650;
 }
-.sheet-table td { padding: .55rem .55rem; border-bottom: 1px solid #eef1f4; vertical-align: top; }
+.sheet-table td { padding: .46rem .45rem; border-bottom: 1px solid #eef1f4; vertical-align: top; font-size: .8rem; }
 .sheet-table td.r, .sheet-table th.r { text-align: right; font-variant-numeric: tabular-nums; }
-.sheet-table .desc { color: var(--muted); font-size: .84rem; white-space: pre-wrap; }
-.sheet-totals { margin-left: auto; width: 320px; margin-top: 1rem; }
-.sheet-notes { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: .775rem; color: #3c4753; } /* bank details / notes: 2px smaller than .9rem */
-.sheet-notes h4 { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: .35rem; }
-.sheet-notes p { margin: 0 0 .4rem; }
-.sheet-foot { margin-top: 2rem; font-size: .8rem; color: var(--muted); text-align: center; }
+.sheet-table .desc { color: var(--muted); font-size: .7rem; white-space: pre-wrap; margin-top: 1px; }
+.sheet-totals { margin-left: auto; width: 250px; margin-top: .5rem; }
+.sheet-totals .totals-row { padding: .2rem 0; font-size: .78rem; }
+.sheet-totals .totals-row.grand { border-top: 1.5px solid #111827; margin-top: .3rem; padding-top: .45rem; font-size: .92rem; }
+.sheet-totals .totals-row.due { color: var(--accent); font-weight: 700; }
+.sheet-notes { margin-top: 1.25rem; padding-top: .65rem; border-top: 1px solid var(--border); font-size: .775rem; color: #3c4753; }
+.sheet-notes h4 { font-size: .64rem; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin-bottom: .3rem; }
+.sheet-notes p { margin: 0 0 .35rem; }
+.sheet-foot { margin-top: 1rem; font-size: .72rem; color: var(--muted); text-align: center; }
 
-@media (max-width: 640px) {
-    .invoice-sheet { padding: 1.4rem; }
+@media (max-width: 720px) {
+    .invoice-sheet { padding: 1.4rem 1.1rem; max-width: 100%; }
     .sheet-title { text-align: left; }
+    .sheet-title .title { font-size: 1.6rem; }
+    .sheet-table { display: block; overflow-x: auto; }
+    .sheet-meta .block { min-width: 100px; }
+    .sheet-totals { width: 100%; }
 }
-
 /* ---------- misc ---------- */
 
 .mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .86rem; }
