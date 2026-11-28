@@ -411,6 +411,7 @@ table.lines .line-desc { margin-top: .2rem; font-size: .82rem; padding: .25rem .
 .sheet-meta .block { min-width: 120px; }
 .sheet-meta .block .label { font-size: .66rem; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); font-weight: 650; margin-bottom: .15rem; }
 .sheet-meta .block > div:not(.label) { font-size: .8rem; }
+.sheet-table-wrap { overflow-x: auto; }
 .sheet-table { width: 100%; border-collapse: collapse; margin-top: .35rem; }
 .sheet-table th {
     text-align: left;
@@ -438,9 +439,10 @@ table.lines .line-desc { margin-top: .2rem; font-size: .82rem; padding: .25rem .
     .invoice-sheet { padding: 1.4rem 1.1rem; max-width: 100%; }
     .sheet-title { text-align: left; }
     .sheet-title .title { font-size: 1.6rem; }
-    .sheet-table { display: block; overflow-x: auto; }
     .sheet-meta .block { min-width: 100px; }
-    .sheet-totals { width: 100%; }
+    /* keep the table a real table and let the wrapper scroll, so it still spans the sheet */
+    .sheet-table { min-width: 560px; }
+    .sheet-table-wrap { -webkit-overflow-scrolling: touch; }
 }
 /* ---------- misc ---------- */
 
