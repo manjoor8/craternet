@@ -431,7 +431,7 @@ table.lines .line-desc { margin-top: .2rem; font-size: .82rem; padding: .25rem .
 .sheet-totals .totals-row { padding: .2rem 0; font-size: .78rem; }
 .sheet-totals .totals-row.grand { border-top: 1.5px solid #111827; margin-top: .3rem; padding-top: .45rem; font-size: .92rem; }
 .sheet-totals .totals-row.due { color: var(--accent); font-weight: 700; }
-.sheet-notes { margin-top: 1.25rem; padding-top: .65rem; border-top: 1px solid var(--border); font-size: .775rem; color: #3c4753; }
+.sheet-notes { margin-top: 1.25rem; padding-top: .65rem; border-top: 1px solid var(--border); font-size: 10.5px; line-height: 1.55; color: #3c4753; }
 .sheet-notes h4 { font-size: .64rem; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin-bottom: .3rem; }
 .sheet-notes p { margin: 0 0 .35rem; }
 .sheet-foot { margin-top: 1rem; font-size: .72rem; color: var(--muted); text-align: center; }
