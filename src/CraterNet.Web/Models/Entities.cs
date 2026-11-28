@@ -72,13 +72,6 @@ public sealed class Customer
     /// <summary>Number of open invoices in a different currency, filled by list queries.</summary>
     public int OtherCurrencyCount { get; set; }
 
-    /// <summary>"City, State, PIN" for the billing address, on one line.</summary>
-    public string BillingCityStatePin =>
-        string.Join(", ", new[] { BillingCity, BillingState, BillingZip }.Where(part => !string.IsNullOrWhiteSpace(part)));
-
-    /// <summary>"City, State, PIN" for the shipping address, on one line.</summary>
-    public string ShippingCityStatePin =>
-        string.Join(", ", new[] { ShippingCity, ShippingState, ShippingZip }.Where(part => !string.IsNullOrWhiteSpace(part)));
 
     public IReadOnlyList<string> BillingLines =>
         BuildAddressLines(BillingLine1, BillingLine2, BillingCity, BillingState, BillingZip, BillingCountry);

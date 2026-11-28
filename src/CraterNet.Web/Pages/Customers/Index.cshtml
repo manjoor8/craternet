@@ -51,7 +51,7 @@
                     <th>Contact</th>
                     <th>Email</th>
                     <th>Phone</th>
-                    <th>City / State / PIN</th>
+                    <th>City</th>
                     <th class="right">Invoices</th>
                     <th class="right">Outstanding</th>
                     <th></th>
@@ -65,7 +65,7 @@
                         <td>@customer.ContactName</td>
                         <td>@customer.Email</td>
                         <td class="nowrap">@customer.Phone</td>
-                        <td>@customer.BillingCityStatePin</td>
+                        <td>@customer.BillingCity</td>
                         <td class="right">@customer.InvoiceCount</td>
                         <td class="right money">@Money.Format(customer, customer.Outstanding)@if (customer.OtherCurrencyCount > 0) { <span class="currency-tag">+@customer.OtherCurrencyCount other ccy</span> }</td>
                         <td class="right"><a class="btn btn-sm btn-ghost" asp-page="/Customers/Edit" asp-route-id="@customer.Id">Edit</a></td>
